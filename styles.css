@@ -114,30 +114,27 @@ body {
   padding: 0 1.25rem 3.5rem;
 }
 
+/* FILTROS DE DISPONIBILIDAD */
+.barra-filtros {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 1.35rem;
+}
 
-/* FILTROS DE DISPONIBILIDAD Y CATEGORÍAS CON MÁS AIRE EN CELULAR */
-  .filtros-estado,
-  .filtros-categorias,
-  .sub-categorias {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.55rem;
-    padding-left: 0.85rem;
-    padding-right: 0.85rem;
-    margin-bottom: 0.65rem;
-  }
-
-  .filtro-btn,
-  .categoria-btn,
-  .sub-categoria-btn,
-  .sub-bombilla-btn {
-    padding: 0.52rem 0.95rem;
-    font-size: 0.84rem;
-    line-height: 1.25;
-    white-space: nowrap;
-    flex: 0 1 auto;
-  }
+.filtro-btn {
+  background-color: var(--card-bg);
+  border: 1px solid var(--borde);
+  color: var(--cuero-oscuro);
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
 
 .filtro-btn:hover {
   border-color: var(--cuero-medio);
@@ -381,22 +378,22 @@ body {
 }
 
 .fila-precio {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.15rem;
-  }
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
 
-  .precio {
-    font-size: 0.96rem;
-    font-weight: 700;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
+.precio {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--cuero-oscuro);
+}
 
-  .demora-texto {
-    font-size: 0.72rem;
-    line-height: 1.25;
-  }
+.demora-texto {
+  font-size: 0.8rem;
+  color: var(--texto-secundario);
+}
 
 .btn-ver-detalle {
   width: 100%;
@@ -719,65 +716,7 @@ body {
     width: 34px;
     height: 34px;
   }
-
-  /* GRILLA DE 2 COLUMNAS EN CELULARES PARA VER VARIOS MATES DE UN VISTAZO */
-  #grilla-productos,
-  .grilla-productos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-    padding-left: 0.65rem;
-    padding-right: 0.65rem;
-  }
-
-  .tarjeta-media {
-    height: 155px;
-  }
-
-  .tarjeta-cuerpo {
-    padding: 0.65rem;
-  }
-
-  .categoria-tag {
-    font-size: 0.65rem;
-  }
-
-  .tarjeta-titulo {
-    font-size: 0.92rem;
-    line-height: 1.2;
-  }
-
-  .tarjeta-detalle {
-    display: none;
-  }
-
-  .precio {
-    font-size: 0.92rem;
-  }
-
-  .demora-texto {
-    font-size: 0.68rem;
-  }
-
-  .btn-ver-detalle,
-  .btn-consultar {
-    font-size: 0.75rem;
-    padding: 0.42rem 0.5rem;
-  }
-
-  .badge-estado {
-    font-size: 0.65rem;
-    padding: 0.2rem 0.45rem;
-    top: 6px;
-    left: 6px;
-  }
-
-  .btn-carrusel {
-    width: 24px;
-    height: 24px;
-    font-size: 0.75rem;
-  }
 }
-
 
 
 /*instagram*/
