@@ -8,8 +8,8 @@ const DATOS_PLANILLA_TSV = `
 coquito	Mate Criollo	Mate Coquito	stock	Entrega inmediata	$22,000.00	img/mate-coquito-1.jpg | img/mate-coquito-2.jpg | img/mate-coquito-3.jpg	Calabaza pulida con Base de Cuero Crudo.
 mate-galleta	Mate Criollo	Mate Galleta	stock	Entrega inmediata	$26,000.00	img/galleta-1.jpg | img/galleta-2.jpg	Calabaza pulida con Base de Cuero Crudo con sol Argentino.
 imp-labrado	Mate Imperial	Imperial Cuero Labrado	stock	Entrega inmediata	$40,000	img/imp-repu-1.jpg |img/imp-repu-2.jpg | img/imp-repu-3.jpg	Cuenta con una calabaza premium, como con virola y fleje de alpaca.
-torp-ref	Mate Torpedo	Torpedo con Refuerzo de Alpaca	stock	Entrega inmediata	$52,000	img/tor-re-1.jpg |img/tor-re-2.jpg |img/tor-re-3.jpg	Refuerzo de base, como la virola son de alpaca.
-imp-ref	Mate Imperial	Imperial con Refuerzo de Alpaca	stock	Entrega inmediata	$50,000	img/imp-ref-1.jpg |img/imp-ref-2.jpg | img/imp-ref-3.jpg	Cuenta con una calabaza premium, como con virola,fleje y refuerzo de base de alpaca.
+torp-ref	Mate Torpedo	Torpedo con Refuerzo de Alpaca	stock	Entrega inmediata	$52,000	img/tor-re-1.jpg |img/tor-re-2.jpg | img/tor-re-3.jpg	Refuerzo de base, como la virola son de alpaca.
+imp-ref	Mate Imperial	Imperial con Refuerzo de Alpaca	stock	Entrega inmediata	$50,000	img/imp-ref-1.jpg | img/imp-ref-2.jpg | img/imp-ref-3.jpg	Cuenta con una calabaza premium, como con virola,fleje y refuerzo de base de alpaca.
 tor-acero	Mate Torpedo	Torpedo Virola de Acero	stock	Entrega inmediata	$25,000	img/tor-ace-1.jpg | img/tor-ace-2.jpg | img/tor-ace-3.jpg	Virola de acero.
 imp-crudo	Mate Imperial	Imperial Cuero Crudo con Costura al Tiento	stock	Entrega inmediata	$58,000	img/imp-crudo-1.jpg | img/imp-crudo-2.jpg | img/imp-crudo-3.jpg	Cuenta con una calabaza premium, como con virola y fleje de alpaca.
 cam-crudo	Mate Camionero	Camionero de Cuero Crudo con Virola Volcada	stock	Entrega inmediata	$64,000	img/cam-cr-1.jpg | img/cam-cr-3.jpg | img/cam-cr-4.jpg 	Cuenta con una corona y detalles en bronce.
@@ -200,6 +200,17 @@ function crearLinkWhatsApp(mensaje) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
 }
 
+function construirMensajeWhatsAppProducto(prod, textoBadge, precioTexto) {
+  return [
+    "¡Hola! Estaba viendo el catálogo de Mates Campestre y me interesó:",
+    `• Producto: ${prod.nombre}`,
+    `• Disponibilidad: ${textoBadge}`,
+    `• Precio: ${precioTexto}`,
+    "",
+    "¿Me pasás más info / disponibilidad?"
+  ].join("\n");
+}
+
 function svgFallback(ruta) {
   return `data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23e6dccb%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%236e472b%22 font-family=%22sans-serif%22 font-size=%2215%22>Subir foto: ${ruta}</text></svg>`;
 }
@@ -354,8 +365,7 @@ function abrirModalProducto(idProducto) {
   const esStock = !esEstadoEncargo(prod.estado);
   const textoBadge = esStock ? "Entrega inmediata" : "Por encargo";
   const precioTexto = formatearPrecio(prod.precio);
-  const precioEnMensaje = typeof prod.precio === "number" ? ` - ${precioTexto}` : "";
-  const mensajeWsp = `Hola Mates Campestre! Me interesa "${prod.nombre}" (${textoBadge}${precioEnMensaje}) que vi en el catálogo.`;
+  const mensajeWsp = construirMensajeWhatsAppProducto(prod, textoBadge, precioTexto);
 
   if (modalCategoria) modalCategoria.textContent = prod.categoria;
   if (modalTitulo) modalTitulo.textContent = prod.nombre;
@@ -511,8 +521,7 @@ function renderizarProductos(filtroEstado = filtroEstadoActual, filtroCategoria 
     const claseBadge = esStock ? "badge-stock" : "badge-encargo";
     const textoBadge = esStock ? "Entrega inmediata" : "Por encargo";
     const precioTexto = formatearPrecio(prod.precio);
-    const precioEnMensaje = typeof prod.precio === "number" ? ` - ${precioTexto}` : "";
-    const mensajeWsp = `Hola Mates Campestre! Me interesa "${prod.nombre}" (${textoBadge}${precioEnMensaje}) que vi en el catálogo.`;
+    const mensajeWsp = construirMensajeWhatsAppProducto(prod, textoBadge, precioTexto);
 
     const controlesCarrusel = tieneVarias ? `
       <button type="button" class="btn-carrusel btn-prev" onclick="cambiarFotoTarjeta('${prod.id}', -1, event)" aria-label="Foto anterior">&#10094;</button>
