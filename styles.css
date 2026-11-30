@@ -716,7 +716,65 @@ body {
     width: 34px;
     height: 34px;
   }
+
+  /* GRILLA DE 2 COLUMNAS EN CELULARES PARA VER VARIOS MATES DE UN VISTAZO */
+  #grilla-productos,
+  .grilla-productos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
+
+  .tarjeta-media {
+    height: 155px;
+  }
+
+  .tarjeta-cuerpo {
+    padding: 0.65rem;
+  }
+
+  .categoria-tag {
+    font-size: 0.65rem;
+  }
+
+  .tarjeta-titulo {
+    font-size: 0.92rem;
+    line-height: 1.2;
+  }
+
+  .tarjeta-detalle {
+    display: none;
+  }
+
+  .precio {
+    font-size: 0.92rem;
+  }
+
+  .demora-texto {
+    font-size: 0.68rem;
+  }
+
+  .btn-ver-detalle,
+  .btn-consultar {
+    font-size: 0.75rem;
+    padding: 0.42rem 0.5rem;
+  }
+
+  .badge-estado {
+    font-size: 0.65rem;
+    padding: 0.2rem 0.45rem;
+    top: 6px;
+    left: 6px;
+  }
+
+  .btn-carrusel {
+    width: 24px;
+    height: 24px;
+    font-size: 0.75rem;
+  }
 }
+
 
 
 /*instagram*/
