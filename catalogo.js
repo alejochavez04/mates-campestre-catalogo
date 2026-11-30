@@ -12,7 +12,7 @@ torp-ref	Mate Torpedo	Torpedo con Refuerzo de Alpaca	stock	Entrega inmediata	$52
 imp-ref	Mate Imperial	Imperial con Refuerzo de Alpaca	stock	Entrega inmediata	$50,000	img/imp-ref-1.jpg |img/imp-ref-2.jpg | img/imp-ref-3.jpg	Cuenta con una calabaza premium, como con virola,fleje y refuerzo de base de alpaca.
 tor-acero	Mate Torpedo	Torpedo Virola de Acero	stock	Entrega inmediata	$25,000	img/tor-ace-1.jpg | img/tor-ace-2.jpg | img/tor-ace-3.jpg	Virola de acero.
 imp-crudo	Mate Imperial	Imperial Cuero Crudo con Costura al Tiento	stock	Entrega inmediata	$58,000	img/imp-crudo-1.jpg | img/imp-crudo-2.jpg | img/imp-crudo-3.jpg	Cuenta con una calabaza premium, como con virola y fleje de alpaca.
-cam-crudo	Mate Camionero	Camionero de Cuero Crudo con Virola Volcada	stock	Entrega inmediata	$64,000	img/cam-cr-1.jpg | img/cam-cr-2.jpg | img/cam-cr-3.jpg | img/cam-cr-4.jpg 	Cuenta con una corona y detalles en bronce.
+cam-crudo	Mate Camionero	Camionero de Cuero Crudo con Virola Volcada	stock	Entrega inmediata	$64,000	img/cam-cr-1.jpg | img/cam-cr-3.jpg | img/cam-cr-4.jpg 	Cuenta con una corona y detalles en bronce.
 b-ch	Bombilla	Bombilla Chata	stock	Entrega inmediata	$3,000	img/b-ch-1.jpg	Bombilla de acero.
 yer-ga	Accesorios	Yerbero de gamuza	stock	Entrega inmediata	$12,000	img/yer-ga-1.jpg | img/yer-ga-2.jpg	Cuenta con costura doble en el cierre y tiene una capacidad de 400g.
 bom-alp-lis	Bombillon	Bombillon de Alpaca y Bronce Liso	stock	Entrega inmediata	$28,000	img/bom-alp-lis-1.jpg | img/bom-alp-lis-2.jpg 	Una bombilla combinada de alpaca y bronce, con una pala ancha para que no se tape.

@@ -114,27 +114,30 @@ body {
   padding: 0 1.25rem 3.5rem;
 }
 
-/* FILTROS DE DISPONIBILIDAD */
-.barra-filtros {
-  display: flex;
-  justify-content: center;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  margin: 0.5rem 0 1.35rem;
-}
 
-.filtro-btn {
-  background-color: var(--card-bg);
-  border: 1px solid var(--borde);
-  color: var(--cuero-oscuro);
-  padding: 0.55rem 1.15rem;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
+/* FILTROS DE DISPONIBILIDAD Y CATEGORÍAS CON MÁS AIRE EN CELULAR */
+  .filtros-estado,
+  .filtros-categorias,
+  .sub-categorias {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem;
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .filtro-btn,
+  .categoria-btn,
+  .sub-categoria-btn,
+  .sub-bombilla-btn {
+    padding: 0.52rem 0.95rem;
+    font-size: 0.84rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    flex: 0 1 auto;
+  }
 
 .filtro-btn:hover {
   border-color: var(--cuero-medio);
@@ -378,22 +381,22 @@ body {
 }
 
 .fila-precio {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-}
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+  }
 
-.precio {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--cuero-oscuro);
-}
+  .precio {
+    font-size: 0.96rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
 
-.demora-texto {
-  font-size: 0.8rem;
-  color: var(--texto-secundario);
-}
+  .demora-texto {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
 
 .btn-ver-detalle {
   width: 100%;
