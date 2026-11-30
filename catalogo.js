@@ -5,11 +5,11 @@ const WHATSAPP_NUMBER = WHATSAPP_NUMBER_RAW.replace(/\D/g, "");
 // Pegá acá las filas que copies directamente de tu planilla (con o sin encabezados)
 // Columnas esperadas: id | categoria | nombre | estado | demora | precio | imagenes | detalle | descripcionLarga
 const DATOS_PLANILLA_TSV = `
-coquito	Mate Criollo	Mate Coquito	stock	Entrega inmediata	$22,000.00	img/mate-coquito-1.jpg | img/mate-coquito-2.jpg | img/mate-coquito-3.jpg	Calabaza pulida con Base de Cuero Crudo.
+coquito	Mate Criollo	Mate Coquito	stock	Entrega inmediata	$22,000.00	img/mate-coquito-1.jpg | img/mate-coquito-2.jpg	Calabaza pulida con Base de Cuero Crudo.
 mate-galleta	Mate Criollo	Mate Galleta	stock	Entrega inmediata	$26,000.00	img/galleta-1.jpg | img/galleta-2.jpg	Calabaza pulida con Base de Cuero Crudo con sol Argentino.
 imp-labrado	Mate Imperial	Imperial Cuero Labrado	stock	Entrega inmediata	$40,000	img/imp-repu-1.jpg |img/imp-repu-2.jpg | img/imp-repu-3.jpg	Cuenta con una calabaza premium, como con virola y fleje de alpaca.
-torp-ref	Mate Torpedo	Torpedo con Refuerzo de Alpaca	stock	Entrega inmediata	$52,000	img/tor-re-1.jpg |img/tor-re-2.jpg | img/tor-re-3.jpg	Refuerzo de base, como la virola son de alpaca.
-imp-ref	Mate Imperial	Imperial con Refuerzo de Alpaca	stock	Entrega inmediata	$50,000	img/imp-ref-1.jpg | img/imp-ref-2.jpg | img/imp-ref-3.jpg	Cuenta con una calabaza premium, como con virola,fleje y refuerzo de base de alpaca.
+torp-ref	Mate Torpedo	Torpedo con Refuerzo de Alpaca	stock	Entrega inmediata	$52,000	img/tor-re-1.jpg |img/tor-re-2.jpg |img/tor-re-3.jpg	Refuerzo de base, como la virola son de alpaca.
+imp-ref	Mate Imperial	Imperial con Refuerzo de Alpaca	stock	Entrega inmediata	$50,000	img/imp-ref-1.jpg |img/imp-ref-2.jpg | img/imp-ref-3.jpg	Cuenta con una calabaza premium, como con virola,fleje y refuerzo de base de alpaca.
 tor-acero	Mate Torpedo	Torpedo Virola de Acero	stock	Entrega inmediata	$25,000	img/tor-ace-1.jpg | img/tor-ace-2.jpg | img/tor-ace-3.jpg	Virola de acero.
 imp-crudo	Mate Imperial	Imperial Cuero Crudo con Costura al Tiento	stock	Entrega inmediata	$58,000	img/imp-crudo-1.jpg | img/imp-crudo-2.jpg | img/imp-crudo-3.jpg	Cuenta con una calabaza premium, como con virola y fleje de alpaca.
 cam-crudo	Mate Camionero	Camionero de Cuero Crudo con Virola Volcada	stock	Entrega inmediata	$64,000	img/cam-cr-1.jpg | img/cam-cr-3.jpg | img/cam-cr-4.jpg 	Cuenta con una corona y detalles en bronce.

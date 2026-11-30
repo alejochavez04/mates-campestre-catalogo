@@ -268,6 +268,47 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: 1.4rem;
 }
+@media (max-width: 600px) {
+  .contenedor {
+    padding: 0 0.75rem 3rem;
+  }
+
+  .grilla {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .tarjeta-media {
+    height: 115px;
+  }
+
+  .tarjeta-cuerpo {
+    padding: 0.65rem;
+  }
+
+  .tarjeta-titulo {
+    font-size: 0.92rem;
+  }
+
+  .tarjeta-detalle {
+    font-size: 0.78rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .precio {
+    font-size: 0.9rem;
+  }
+
+  .demora-texto {
+    font-size: 0.68rem;
+  }
+
+  .btn-ver-detalle,
+  .btn-consultar {
+    font-size: 0.76rem;
+    padding: 0.45rem 0.5rem;
+  }
+}
 
 .tarjeta {
   background-color: var(--card-bg);
@@ -574,10 +615,10 @@ body {
 
 .modal-img-wrapper {
   position: relative;
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
-  height: auto;
-  max-height: 62vh;
+  height: 62vh;
+  min-height: 300px;
   margin: 0 auto;
   background: transparent;
   border-radius: 12px;
@@ -596,9 +637,8 @@ body {
 #modal-img-principal {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 62vh;
-  object-fit: contain;
+  height: 100%;
+  object-fit: cover;
   transition: transform 0.2s ease-out;
   transform-origin: center center;
 }
