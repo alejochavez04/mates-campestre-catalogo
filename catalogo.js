@@ -1,0 +1,618 @@
+// Número de WhatsApp de Mates Campestre (se limpia automáticamente dejando solo dígitos)
+const WHATSAPP_NUMBER_RAW = "5493454398689";
+const WHATSAPP_NUMBER = WHATSAPP_NUMBER_RAW.replace(/\D/g, "");
+
+// Pegá acá las filas que copies directamente de tu planilla (con o sin encabezados)
+// Columnas esperadas: id | categoria | nombre | estado | demora | precio | imagenes | detalle | descripcionLarga
+const DATOS_PLANILLA_TSV = `
+coquito	Mate Criollo	Mate Coquito	stock	Entrega inmediata	$22,000.00	img/mate-coquito-1.jpg | img/mate-coquito-2.jpg | img/mate-coquito-3.jpg	Calabaza pulida con Base de Cuero Crudo.
+mate-galleta	Mate Criollo	Mate Galleta	stock	Entrega inmediata	$26,000.00	img/galleta-1.jpg | img/galleta-2.jpg	Calabaza pulida con Base de Cuero Crudo con sol Argentino.
+imp-labrado	Mate Imperial	Imperial Cuero Labrado	stock	Entrega inmediata	$40,000	img/imp-repu-1.jpg |img/imp-repu-2.jpg | img/imp-repu-3.jpg	Cuenta con una calabaza premium, como con virola y fleje de alpaca.
+torp-ref	Mate Torpedo	Torpedo con Refuerzo de Alpaca	stock	Entrega inmediata	$52,000	img/tor-re-1.jpg |img/tor-re-2.jpg |img/tor-re-3.jpg	Refuerzo de base, como la virola son de alpaca.
+imp-ref	Mate Imperial	Imperial con Refuerzo de Alpaca	stock	Entrega inmediata	$50,000	img/imp-ref-1.jpg |img/imp-ref-2.jpg | img/imp-ref-3.jpg	Cuenta con una calabaza premium, como con virola,fleje y refuerzo de base de alpaca.
+tor-acero	Mate Torpedo	Torpedo Virola de Acero	stock	Entrega inmediata	$25,000	img/tor-ace-1.jpg | img/tor-ace-2.jpg | img/tor-ace-3.jpg	Virola de acero.
+imp-crudo	Mate Imperial	Imperial Cuero Crudo con Costura al Tiento	stock	Entrega inmediata	$58,000	img/imp-crudo-1.jpg | img/imp-crudo-2.jpg | img/imp-crudo-3.jpg	Cuenta con una calabaza premium, como con virola y fleje de alpaca.
+cam-crudo	Mate Camionero	Camionero de Cuero Crudo con Virola Volcada	stock	Entrega inmediata	$64,000	img/cam-cr-1.jpg | img/cam-cr-2.jpg | img/cam-cr-3.jpg | img/cam-cr-4.jpg 	Cuenta con una corona y detalles en bronce.
+b-ch	Bombilla	Bombilla Chata	stock	Entrega inmediata	$3,000	img/b-ch-1.jpg	Bombilla de acero.
+yer-ga	Accesorios	Yerbero de gamuza	stock	Entrega inmediata	$12,000	img/yer-ga-1.jpg | img/yer-ga-2.jpg	Cuenta con costura doble en el cierre y tiene una capacidad de 400g.
+bom-alp-lis	Bombillon	Bombillon de Alpaca y Bronce Liso	stock	Entrega inmediata	$28,000	img/bom-alp-lis-1.jpg | img/bom-alp-lis-2.jpg 	Una bombilla combinada de alpaca y bronce, con una pala ancha para que no se tape.
+bom-or	Bombillon	Bombillon Orfebre	stock	Entrega inmediata	$36,000	img/bom-or-1.jpg | img/bom-or-2.jpg	Un bombillon con caño cincelado semi curvo, con anillos diseñados y  pala ancha de alpaca.
+bom-pr	Bombillon	Bombillon Premium Semi Curvo	stock	Entrega inmediata	$36,000	img/bom-br-1.jpg | img/bom-br-2.jpg	Un bombillon con caño cincelado semi curvo, anillos diseñados de bronce y pala ancha de alpaca.
+bom-r-c	Bombillon	Bombillon Pico de Rey Cincelado con Bronce	stock	Entrega inmediata	$18,000	img/bom-r-c-1.jpg | img/bom-r-c-2.jpg	Bombillon en combinacion de acero y bronce Cincelado.
+bom-loro-a	Bombillon	Bombillon Pico e Loro	stock	Entrega inmediata	$24,000	img/bom-loro-a-1.jpg | img/bom-loro-a-2.jpg	Bombillon en combinacion de acero y bronce liso, con filtro ancho.
+Crio-vir	Mate Criollo	Criollo con Virola	stock	Entrega inmediata	$32,000	img/Crio-vir-1.jpg | img/Crio-vir-2.jpg 	Mate criollo con virola de acero y base regulable de cuero crudo.
+imp-al	Mate Imperial	Imperial de Alpaca	stock	Entrega inmediata	$30,000	img/imp-al-1.jpg | img/imp-al-2.jpg | img/imp-al-3.jpg	Interior de calabaza, con fleje y virola de alpaca.
+tor-al	Mate torpedo	Torpedo Cincelado	stock	Entrega inmediata	$33,000	img/tor-al-1.jpg | img/tor-al-2.jpg | img/tor-al-3.jpg	Interior de calabaza, con virola de alpaca cincelada.
+cam	Mate Camionero	Camionero	encargue	Por encargo	$26,000	img/cam-1.jpg	Interior de calabaza, con virola de acero.
+tor-crio	Mate Criollo	Torpedo Criollo	stock	Entrega inmediata	$34,000	img/tor-crio-1.jpg | img/tor-crio-2.jpg	Calabaza pulida con virola de alpaca cincelada y base de cuero crudo.
+cam-alg	Mate Algarrobo	Camionero de algarrobo	stock	Entrega inmediata	$22,000		Virola de acero.
+criollo	Mate Criollo	Mate Criollo 	stock	Entrega inmediata	$18,000	img/criollo-1.jpg	Calabaza pulida con base de cuero crudo.
+tr-sys	Termos	Termo System	stock	Entrega inmediata	$38,000	img/tr-sys-3.jpg | img/tr-sys-1.jpg | img/tr-sys-2.jpg	Termo con pico cebador, tiene la capacidad de 1,2L.
+tr-man	Termos	Termo Media Manija	stock	Entrega inmediata	$22,000	img/tr-man-1.jpg | img/tr-man-2.jpg	Termo color gris.
+bom-r-l	Bombillon	Bombillon Pico de Rey Liso con Bronce	stock	Entrega inmediata	$18,000	img/bom-r-l-1.jpg | img/bom-r-l-2.jpg	Compuesta por una combinacion de acero y bronce con filtro ancho.
+b-loro	Bombilla	Pico de Loro	stock	Entrega inmediata	$5,500	img/b-loro-1.jpg | img/b-loro-2.jpg	Bombilla de acero.
+bom-pr-cr	Bombillon	Bombillon Premium Curvo	stock	Entrega inmediata	$36,000	img/bom-pr-cr-1.jpg	Trabajo artesanal con caño cincelado, dijes en bronce y alpaca.
+bom-r	Bombillon	Bombillon Pico de Rey	stock	Entrega inmediata	$9,000	img/bom-r-1.jpg | img/bom-r-2.jpg 	Bombillono de acero.
+b-loro-c	Bombilla	Bombilla Pico de Loro Cincelada	stock	Entrega inmediata	$12,000	img/b-loro-c-1.jpg	Bombilla de acero con caño cincelado.
+c-cua	Canasta	Canasta Cuadrada	stock	Entrega inmediata	$18,000	img/c-cua-1.jpg | img/c-cua-2.jpg	Canasta para transportar todo lo necesario para un dia de mates.
+c-ov	Canasta	Canasta Ovalada	stock	Entrega inmediata	$16,000	img/c-ov-1.jpg | img/c-ov-2.jpg	Canasta para llevar tu termo y mate.
+tote	Bolso	Matera Tote Bag	stock	Entrega inmediata	$35,000	img/tote-1.jpg | img/tote-2.jpg | img/tote-3.jpg	Matera negra impermeable, gran espacio en su interior y bolsillos por fuera. Se puede usar como bolso o cartera.
+pr-b	Accesorios	Porta Bombilla 	stock	Entrega inmediata	$0	img/pr-b-1.jpg	Se hacen a medida para el uso que le de cada persona. Madera pinotea.
+`.trim();
+
+function parsearPrecio(valor) {
+  if (!valor) return null;
+  const limpio = String(valor).trim();
+  if (!limpio || limpio.toLowerCase() === "null" || limpio.toLowerCase() === "consultar") {
+    return null;
+  }
+  const normalizado = limpio
+    .replace(/[^\d.,-]/g, "")
+    .replace(/(\.\d{1,2}|,\d{1,2})$/, "")
+    .replace(/[.,]/g, "");
+  const numero = Number(normalizado);
+  return Number.isNaN(numero) ? null : numero;
+}
+
+function parsearImagenes(textoImagenes) {
+  if (!textoImagenes) return [];
+  return String(textoImagenes)
+    .split("|")
+    .map(ruta => ruta.trim())
+    .filter(Boolean);
+}
+
+function cargarProductosDesdeTSV(tsv) {
+  return tsv
+    .split(/\r?\n/)
+    .map(linea => linea.trim())
+    .filter(Boolean)
+    .map((linea, indice) => {
+      const cols = linea.split("\t");
+      if (indice === 0 && (cols[0] || "").trim().toLowerCase() === "id") {
+        return null;
+      }
+
+      const [
+        id = "",
+        categoria = "Sin categoría",
+        nombre = "Producto sin nombre",
+        estado = "stock",
+        demora = "Consultar",
+        precioRaw = "",
+        imagenesRaw = "",
+        detalle = "",
+        descripcionLarga = ""
+      ] = cols.map(c => (c || "").trim());
+
+      const imagenes = parsearImagenes(imagenesRaw);
+
+      return {
+        id: id || `producto-${indice + 1}`,
+        categoria,
+        nombre,
+        estado: estado.toLowerCase() || "stock",
+        demora,
+        precio: parsearPrecio(precioRaw),
+        imagen: imagenes.length > 1 ? imagenes : (imagenes[0] || ""),
+        detalle,
+        descripcionLarga: descripcionLarga || undefined
+      };
+    })
+    .filter(Boolean);
+}
+
+const productos = [
+  ...cargarProductosDesdeTSV(DATOS_PLANILLA_TSV)
+];
+
+const grilla = document.getElementById("grilla-productos");
+const botonesFiltro = document.querySelectorAll(".filtro-btn");
+const botonesCategoria = document.querySelectorAll(".categoria-btn");
+const subBarraMates = document.getElementById("sub-categorias-mates");
+const botonesSubCategoria = document.querySelectorAll(".sub-categoria-btn");
+const subBarraBombillas = document.getElementById("sub-categorias-bombillas");
+const botonesSubBombilla = document.querySelectorAll(".sub-bombilla-btn");
+const btnWspGeneral = document.getElementById("btn-wsp-general");
+
+// Referencias del Modal
+const modal = document.getElementById("modal-producto");
+const btnCerrarModal = document.getElementById("modal-cerrar");
+const zoomContenedor = document.getElementById("modal-zoom-contenedor");
+const modalImgFondo = document.getElementById("modal-img-fondo");
+const modalImgPrincipal = document.getElementById("modal-img-principal");
+const modalPrev = document.getElementById("modal-prev");
+const modalNext = document.getElementById("modal-next");
+const modalMiniaturas = document.getElementById("modal-miniaturas");
+const modalCategoria = document.getElementById("modal-categoria");
+const modalTitulo = document.getElementById("modal-titulo");
+const modalBadge = document.getElementById("modal-badge");
+const modalDescripcion = document.getElementById("modal-descripcion");
+const modalPrecio = document.getElementById("modal-precio");
+const modalDemora = document.getElementById("modal-demora");
+const modalBtnWsp = document.getElementById("modal-btn-wsp");
+
+let filtroEstadoActual = "todos";
+let filtroCategoriaActual = "todas";
+const indiceFotoTarjeta = {};
+let fotosModalActuales = [];
+let indiceFotoModal = 0;
+let idProductoModalActual = null;
+
+const SUBTIPOS_MATES = [
+  "mates",
+  "mate",
+  "mate criollo",
+  "mates criollos",
+  "mate imperial",
+  "mates imperiales",
+  "mate camionero",
+  "mates camioneros",
+  "mate torpedo",
+  "mates torpedos",
+  "mates de algarrobo",
+  "mate de algarrobo",
+  "algarrobo"
+];
+
+const SUBTIPOS_BOMBILLAS = [
+  "bombillas y bombillones",
+  "bombillas / bombillones",
+  "bombillas",
+  "bombilla",
+  "bombillones",
+  "bombillon"
+];
+
+function normalizarTexto(texto) {
+  return String(texto || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function esEstadoEncargo(estadoTexto) {
+  const est = normalizarTexto(estadoTexto);
+  return est === "encargo" || est.includes("encarg");
+}
+
+function esEstadoStock(estadoTexto) {
+  const est = normalizarTexto(estadoTexto);
+  return est === "stock" || est.includes("stock") || est.includes("inmediata");
+}
+
+function normalizarImagenes(imagen) {
+  if (Array.isArray(imagen)) {
+    return imagen.filter(Boolean);
+  }
+  return imagen ? [imagen] : [];
+}
+
+function formatearPrecio(precio) {
+  if (typeof precio === "number" && !Number.isNaN(precio)) {
+    return `$ ${precio.toLocaleString("es-AR")}`;
+  }
+  return "Consultar";
+}
+
+function crearLinkWhatsApp(mensaje) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
+}
+
+function svgFallback(ruta) {
+  return `data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23e6dccb%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%236e472b%22 font-family=%22sans-serif%22 font-size=%2215%22>Subir foto: ${ruta}</text></svg>`;
+}
+
+if (btnWspGeneral) {
+  btnWspGeneral.href = crearLinkWhatsApp(
+    "Hola Mates Campestre! Estuve viendo el catálogo y quería hacer una consulta."
+  );
+}
+
+function esCategoriaDeMate(catNormalizada) {
+  return SUBTIPOS_MATES.some(sub => catNormalizada === sub || catNormalizada.includes(sub));
+}
+
+function esItemDeBombillas(catNormalizada, nombreNormalizado) {
+  return (
+    catNormalizada.includes("bombilla") ||
+    catNormalizada.includes("bombillon") ||
+    nombreNormalizado.includes("bombilla") ||
+    nombreNormalizado.includes("bombillon")
+  );
+}
+
+function actualizarVisibilidadSubBarras() {
+  if (subBarraMates) {
+    const mostrarMates = filtroCategoriaActual === "mates" || SUBTIPOS_MATES.includes(filtroCategoriaActual);
+    subBarraMates.classList.toggle("abierta", mostrarMates);
+  }
+  if (subBarraBombillas) {
+    const mostrarBombillas =
+      filtroCategoriaActual === "bombillas y bombillones" ||
+      SUBTIPOS_BOMBILLAS.includes(filtroCategoriaActual);
+    subBarraBombillas.classList.toggle("abierta", mostrarBombillas);
+  }
+}
+
+function coincideCategoria(prod, categoriaSeleccionada) {
+  const sel = normalizarTexto(categoriaSeleccionada);
+  if (!sel || sel === "todas") return true;
+
+  const catProd = normalizarTexto(prod.categoria);
+  const nombreProd = normalizarTexto(prod.nombre);
+
+  if (sel === "bombillas y bombillones") {
+    return esItemDeBombillas(catProd, nombreProd);
+  }
+
+  if (sel === "bombillas") {
+    return (
+      catProd.includes("bombilla") ||
+      nombreProd.includes("bombilla")
+    ) && !catProd.includes("bombillon") && !nombreProd.includes("bombillon");
+  }
+
+  if (sel === "bombillones") {
+    return (
+      catProd.includes("bombillon") ||
+      nombreProd.includes("bombillon")
+    );
+  }
+
+  if (sel === "mates") {
+    return esCategoriaDeMate(catProd);
+  }
+
+  return catProd === sel || catProd.includes(sel);
+}
+
+function cambiarFotoTarjeta(idProducto, direccion, event) {
+  if (event) event.stopPropagation();
+  const prod = productos.find(p => p.id === idProducto);
+  if (!prod) return;
+
+  const fotos = normalizarImagenes(prod.imagen);
+  if (fotos.length <= 1) return;
+
+  const actual = indiceFotoTarjeta[idProducto] || 0;
+  const nuevoIndice = (actual + direccion + fotos.length) % fotos.length;
+  indiceFotoTarjeta[idProducto] = nuevoIndice;
+
+  const imgEl = document.getElementById(`img-tarjeta-${idProducto}`);
+  if (imgEl) {
+    imgEl.src = fotos[nuevoIndice];
+  }
+
+  const puntos = document.querySelectorAll(`#puntos-${idProducto} .punto-foto`);
+  puntos.forEach((punto, idx) => {
+    punto.classList.toggle("activo", idx === nuevoIndice);
+  });
+}
+
+function resetearZoom() {
+  if (!zoomContenedor || !modalImgPrincipal) return;
+  zoomContenedor.classList.remove("zoom-activo");
+  modalImgPrincipal.style.transformOrigin = "center center";
+}
+
+function actualizarFotoModal(nuevoIndice) {
+  if (!fotosModalActuales.length || !modalImgPrincipal) return;
+
+  indiceFotoModal = (nuevoIndice + fotosModalActuales.length) % fotosModalActuales.length;
+  const fotoActual = fotosModalActuales[indiceFotoModal];
+
+  resetearZoom();
+  modalImgPrincipal.src = fotoActual;
+  modalImgPrincipal.onerror = () => {
+    modalImgPrincipal.src = svgFallback(fotoActual);
+  };
+
+  if (modalImgFondo) {
+    modalImgFondo.src = fotoActual;
+    modalImgFondo.onerror = () => {
+      modalImgFondo.src = svgFallback(fotoActual);
+    };
+  }
+
+  if (idProductoModalActual) {
+    indiceFotoTarjeta[idProductoModalActual] = indiceFotoModal;
+    const imgTarjeta = document.getElementById(`img-tarjeta-${idProductoModalActual}`);
+    if (imgTarjeta) imgTarjeta.src = fotoActual;
+
+    const puntos = document.querySelectorAll(`#puntos-${idProductoModalActual} .punto-foto`);
+    puntos.forEach((punto, idx) => {
+      punto.classList.toggle("activo", idx === indiceFotoModal);
+    });
+  }
+
+  if (modalMiniaturas) {
+    modalMiniaturas.querySelectorAll(".miniatura-btn").forEach((btn, idx) => {
+      btn.classList.toggle("activa", idx === indiceFotoModal);
+    });
+  }
+}
+
+function cambiarFotoModal(direccion, event) {
+  if (event) event.stopPropagation();
+  if (fotosModalActuales.length <= 1) return;
+  actualizarFotoModal(indiceFotoModal + direccion);
+}
+
+function abrirModalProducto(idProducto) {
+  const prod = productos.find(p => p.id === idProducto);
+  if (!prod || !modal) return;
+
+  idProductoModalActual = idProducto;
+  fotosModalActuales = normalizarImagenes(prod.imagen);
+  indiceFotoModal = Math.min(
+    indiceFotoTarjeta[idProducto] || 0,
+    Math.max(fotosModalActuales.length - 1, 0)
+  );
+
+  const esStock = !esEstadoEncargo(prod.estado);
+  const textoBadge = esStock ? "Entrega inmediata" : "Por encargo";
+  const precioTexto = formatearPrecio(prod.precio);
+  const precioEnMensaje = typeof prod.precio === "number" ? ` - ${precioTexto}` : "";
+  const mensajeWsp = `Hola Mates Campestre! Me interesa "${prod.nombre}" (${textoBadge}${precioEnMensaje}) que vi en el catálogo.`;
+
+  if (modalCategoria) modalCategoria.textContent = prod.categoria;
+  if (modalTitulo) modalTitulo.textContent = prod.nombre;
+  if (modalBadge) {
+    modalBadge.textContent = textoBadge;
+    modalBadge.className = `badge-estado modal-badge-inline ${esStock ? "badge-stock" : "badge-encargo"}`;
+  }
+  if (modalDescripcion) modalDescripcion.textContent = prod.descripcionLarga || prod.detalle;
+  if (modalPrecio) modalPrecio.textContent = precioTexto;
+  if (modalDemora) modalDemora.textContent = prod.demora;
+  if (modalBtnWsp) {
+    modalBtnWsp.textContent = esStock ? "Pedir por WhatsApp" : "Encargar por WhatsApp";
+    modalBtnWsp.href = crearLinkWhatsApp(mensajeWsp);
+  }
+
+  const tieneVarias = fotosModalActuales.length > 1;
+  if (modalPrev && modalNext) {
+    modalPrev.classList.toggle("visible", tieneVarias);
+    modalNext.classList.toggle("visible", tieneVarias);
+  }
+
+  if (modalMiniaturas) {
+    if (tieneVarias) {
+      modalMiniaturas.innerHTML = fotosModalActuales.map((foto, idx) => `
+        <button type="button" class="miniatura-btn ${idx === indiceFotoModal ? "activa" : ""}" data-idx="${idx}" aria-label="Ver foto ${idx + 1}">
+          <img src="${foto}" alt="${prod.nombre} vista ${idx + 1}" onerror="this.src='${svgFallback(foto)}'" />
+        </button>
+      `).join("");
+
+      modalMiniaturas.querySelectorAll(".miniatura-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          actualizarFotoModal(Number(btn.dataset.idx));
+        });
+      });
+    } else {
+      modalMiniaturas.innerHTML = "";
+    }
+  }
+
+  const fotoInicial = fotosModalActuales[indiceFotoModal] || "";
+  resetearZoom();
+  if (modalImgPrincipal) {
+    modalImgPrincipal.src = fotoInicial;
+    modalImgPrincipal.alt = prod.nombre;
+    modalImgPrincipal.onerror = () => {
+      modalImgPrincipal.src = svgFallback(fotoInicial);
+    };
+  }
+  if (modalImgFondo) {
+    modalImgFondo.src = fotoInicial;
+    modalImgFondo.onerror = () => {
+      modalImgFondo.src = svgFallback(fotoInicial);
+    };
+  }
+
+  modal.classList.add("abierto");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+function cerrarModalProducto() {
+  if (!modal) return;
+  modal.classList.remove("abierto");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  idProductoModalActual = null;
+  resetearZoom();
+}
+
+if (modalPrev) {
+  modalPrev.addEventListener("click", (e) => cambiarFotoModal(-1, e));
+}
+
+if (modalNext) {
+  modalNext.addEventListener("click", (e) => cambiarFotoModal(1, e));
+}
+
+if (zoomContenedor && modalImgPrincipal) {
+  zoomContenedor.addEventListener("mousemove", (e) => {
+    if (!zoomContenedor.classList.contains("zoom-activo")) return;
+    const rect = zoomContenedor.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    modalImgPrincipal.style.transformOrigin = `${x}% ${y}%`;
+  });
+
+  zoomContenedor.addEventListener("click", (e) => {
+    if (e.target.closest(".modal-flecha") || e.target.closest(".modal-miniaturas")) return;
+    const activo = zoomContenedor.classList.toggle("zoom-activo");
+    if (activo) {
+      const rect = zoomContenedor.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      modalImgPrincipal.style.transformOrigin = `${x}% ${y}%`;
+    } else {
+      resetearZoom();
+    }
+  });
+
+  zoomContenedor.addEventListener("mouseleave", resetearZoom);
+}
+
+if (btnCerrarModal) {
+  btnCerrarModal.addEventListener("click", cerrarModalProducto);
+}
+
+if (modal) {
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) cerrarModalProducto();
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (!modal || !modal.classList.contains("abierto")) return;
+  if (e.key === "Escape") cerrarModalProducto();
+  if (e.key === "ArrowLeft") cambiarFotoModal(-1);
+  if (e.key === "ArrowRight") cambiarFotoModal(1);
+});
+
+function renderizarProductos(filtroEstado = filtroEstadoActual, filtroCategoria = filtroCategoriaActual) {
+  if (!grilla) return;
+
+  filtroEstadoActual = filtroEstado;
+  filtroCategoriaActual = filtroCategoria;
+  actualizarVisibilidadSubBarras();
+
+  const estadoNormalizado = normalizarTexto(filtroEstado);
+
+  const filtrados = productos.filter(p => {
+    let pasaEstado = true;
+    if (estadoNormalizado === "stock") {
+      pasaEstado = esEstadoStock(p.estado);
+    } else if (estadoNormalizado === "encargo") {
+      pasaEstado = esEstadoEncargo(p.estado);
+    }
+
+    const pasaCategoria = coincideCategoria(p, filtroCategoria);
+    return pasaEstado && pasaCategoria;
+  });
+
+  if (filtrados.length === 0) {
+    grilla.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: var(--texto-secundario);">No hay productos en esta combinación por el momento.</p>`;
+    return;
+  }
+
+  grilla.innerHTML = filtrados.map(prod => {
+    const fotos = normalizarImagenes(prod.imagen);
+    const fotoActual = fotos[indiceFotoTarjeta[prod.id] || 0] || "";
+    const tieneVarias = fotos.length > 1;
+
+    const esStock = !esEstadoEncargo(prod.estado);
+    const claseBadge = esStock ? "badge-stock" : "badge-encargo";
+    const textoBadge = esStock ? "Entrega inmediata" : "Por encargo";
+    const precioTexto = formatearPrecio(prod.precio);
+    const precioEnMensaje = typeof prod.precio === "number" ? ` - ${precioTexto}` : "";
+    const mensajeWsp = `Hola Mates Campestre! Me interesa "${prod.nombre}" (${textoBadge}${precioEnMensaje}) que vi en el catálogo.`;
+
+    const controlesCarrusel = tieneVarias ? `
+      <button type="button" class="btn-carrusel btn-prev" onclick="cambiarFotoTarjeta('${prod.id}', -1, event)" aria-label="Foto anterior">&#10094;</button>
+      <button type="button" class="btn-carrusel btn-next" onclick="cambiarFotoTarjeta('${prod.id}', 1, event)" aria-label="Foto siguiente">&#10095;</button>
+      <div id="puntos-${prod.id}" class="indicadores-fotos">
+        ${fotos.map((_, idx) => `<span class="punto-foto ${idx === 0 ? "activo" : ""}"></span>`).join("")}
+      </div>
+    ` : "";
+
+    return `
+      <article class="tarjeta" data-id="${prod.id}">
+        <div class="tarjeta-media">
+          <span class="badge-estado ${claseBadge}">${textoBadge}</span>
+          ${controlesCarrusel}
+          <img
+            id="img-tarjeta-${prod.id}"
+            class="foto-producto"
+            src="${fotoActual}"
+            alt="${prod.nombre}"
+            onerror="this.src='${svgFallback(fotoActual)}'"
+          />
+        </div>
+        <div class="tarjeta-cuerpo">
+          <span class="categoria-tag">${prod.categoria}</span>
+          <h2 class="tarjeta-titulo">${prod.nombre}</h2>
+          <p class="tarjeta-detalle">${prod.detalle}</p>
+          <div class="tarjeta-pie">
+            <div class="fila-precio">
+              <span class="precio">${precioTexto}</span>
+              <span class="demora-texto">${prod.demora}</span>
+            </div>
+            <button type="button" class="btn-ver-detalle">
+              Ver fotos y detalle
+            </button>
+            <a href="${crearLinkWhatsApp(mensajeWsp)}" target="_blank" rel="noopener" class="btn-consultar" onclick="event.stopPropagation()">
+              ${esStock ? "Pedir por WhatsApp" : "Encargar por WhatsApp"}
+            </a>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  grilla.querySelectorAll(".tarjeta").forEach(tarjeta => {
+    tarjeta.addEventListener("click", (e) => {
+      if (e.target.closest("a") || e.target.closest(".btn-consultar") || e.target.closest(".btn-carrusel")) {
+        return;
+      }
+      abrirModalProducto(tarjeta.dataset.id);
+    });
+  });
+}
+
+botonesFiltro.forEach(btn => {
+  btn.addEventListener("click", () => {
+    botonesFiltro.forEach(b => b.classList.remove("activo"));
+    btn.classList.add("activo");
+    renderizarProductos(btn.dataset.filtro, filtroCategoriaActual);
+  });
+});
+
+botonesCategoria.forEach(btn => {
+  btn.addEventListener("click", () => {
+    botonesCategoria.forEach(b => b.classList.remove("activo"));
+    btn.classList.add("activo");
+
+    const cat = btn.dataset.categoria;
+    if (cat === "mates") {
+      botonesSubCategoria.forEach((sb, idx) => sb.classList.toggle("activo", idx === 0));
+    } else if (cat === "bombillas y bombillones") {
+      botonesSubBombilla.forEach((sb, idx) => sb.classList.toggle("activo", idx === 0));
+    }
+    renderizarProductos(filtroEstadoActual, cat);
+  });
+});
+
+botonesSubCategoria.forEach(btn => {
+  btn.addEventListener("click", () => {
+    botonesSubCategoria.forEach(b => b.classList.remove("activo"));
+    btn.classList.add("activo");
+
+    botonesCategoria.forEach(b => {
+      b.classList.toggle("activo", b.dataset.categoria === "mates");
+    });
+
+    renderizarProductos(filtroEstadoActual, btn.dataset.subcategoria);
+  });
+});
+
+botonesSubBombilla.forEach(btn => {
+  btn.addEventListener("click", () => {
+    botonesSubBombilla.forEach(b => b.classList.remove("activo"));
+    btn.classList.add("activo");
+
+    botonesCategoria.forEach(b => {
+      b.classList.toggle("activo", b.dataset.categoria === "bombillas y bombillones");
+    });
+
+    renderizarProductos(filtroEstadoActual, btn.dataset.subbombilla);
+  });
+});
+
+renderizarProductos();
