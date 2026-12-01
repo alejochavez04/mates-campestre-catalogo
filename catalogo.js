@@ -5,39 +5,40 @@ const WHATSAPP_NUMBER = WHATSAPP_NUMBER_RAW.replace(/\D/g, "");
 // Pegá acá las filas que copies directamente de tu planilla (con o sin encabezados)
 // Columnas esperadas: id | categoria | nombre | estado | demora | precio | imagenes | detalle | descripcionLarga
 const DATOS_PLANILLA_TSV = `
-coquito	Mate Criollo	Mate Coquito	stock	Entrega inmediata	$22,000.00	img/mate-coquito-1.jpg | img/mate-coquito-2.jpg	Calabaza pulida con Base de Cuero Crudo.	
-mate-galleta	Mate Criollo	Mate Galleta	stock	Entrega inmediata	$26,000.00	img/galleta-1.jpg | img/galleta-2.jpg	Calabaza pulida con Base de Cuero Crudo con sol Argentino.	
-imp-labrado	Mate Imperial	Imperial Cuero Labrado	stock	Entrega inmediata	$40,000	img/imp-repu-1.jpg |img/imp-repu-2.jpg | img/imp-repu-3.jpg	Cuenta con una calabaza premium, como con virola y fleje de alpaca.	
-torp-ref	Mate Torpedo	Torpedo con Refuerzo de Alpaca	stock	Entrega inmediata	$52,000	img/tor-re-1.jpg |img/tor-re-2.jpg |img/tor-re-3.jpg	Refuerzo de base, como la virola son de alpaca.	
-imp-ref	Mate Imperial	Imperial con Refuerzo de Alpaca	stock	Entrega inmediata	$50,000	img/imp-ref-1.jpg |img/imp-ref-2.jpg | img/imp-ref-3.jpg	Cuenta con una calabaza premium, como con virola,fleje y refuerzo de base de alpaca.	
-tor-acero	Mate Torpedo	Torpedo Virola de Acero	stock	Entrega inmediata	$25,000	img/tor-ace-1.jpg | img/tor-ace-2.jpg | img/tor-ace-3.jpg	Virola de acero.	
-imp-crudo	Mate Imperial	Imperial Cuero Crudo con Costura al Tiento	stock	Entrega inmediata	$58,000	img/imp-crudo-1.jpg | img/imp-crudo-2.jpg | img/imp-crudo-3.jpg	Cuenta con una calabaza premium, como con virola y fleje de alpaca.	
-cam-crudo	Mate Camionero	Camionero de Cuero Crudo con Virola Volcada	stock	Entrega inmediata	$64,000	img/cam-cr-1.jpg | img/cam-cr-3.jpg | img/cam-cr-4.jpg 	Cuenta con una corona y detalles en bronce.	
-b-ch	Bombilla	Bombilla Chata	stock	Entrega inmediata	$3,000	img/b-ch-1.jpg	Bombilla de acero.	
-yer-ga	Accesorios	Yerbero de gamuza	stock	Entrega inmediata	$12,000	img/yer-ga-1.jpg | img/yer-ga-2.jpg	Cuenta con costura doble en el cierre y tiene una capacidad de 400g.	
-bom-alp-lis	Bombillon	Bombillon de Alpaca y Bronce Liso	stock	Entrega inmediata	$28,000	img/bom-alp-lis-1.jpg | img/bom-alp-lis-2.jpg 	Una bombilla combinada de alpaca y bronce, con una pala ancha para que no se tape.	
-bom-or	Bombillon	Bombillon Orfebre	stock	Entrega inmediata	$36,000	img/bom-or-1.jpg | img/bom-or-2.jpg	Un bombillon con caño cincelado semi curvo, con anillos diseñados y  pala ancha de alpaca.	
-bom-pr	Bombillon	Bombillon Premium Semi Curvo	stock	Entrega inmediata	$36,000	img/bom-br-1.jpg | img/bom-br-2.jpg	Un bombillon con caño cincelado semi curvo, anillos diseñados de bronce y pala ancha de alpaca.	
-bom-r-c	Bombillon	Bombillon Pico de Rey Cincelado con Bronce	stock	Entrega inmediata	$18,000	img/bom-r-c-1.jpg | img/bom-r-c-2.jpg	Bombillon en combinacion de acero y bronce Cincelado.	
-bom-loro-a	Bombillon	Bombillon Pico e Loro	stock	Entrega inmediata	$24,000	img/bom-loro-a-1.jpg | img/bom-loro-a-2.jpg	Bombillon en combinacion de acero y bronce liso, con filtro ancho.	
-Crio-vir	Mate Criollo	Criollo con Virola	stock	Entrega inmediata	$32,000	img/Crio-vir-1.jpg | img/Crio-vir-2.jpg 	Mate criollo con virola de acero y base regulable de cuero crudo.	
-imp-al	Mate Imperial	Imperial de Alpaca	stock	Entrega inmediata	$30,000	img/imp-al-1.jpg | img/imp-al-2.jpg | img/imp-al-3.jpg	Interior de calabaza, con fleje y virola de alpaca.	
-tor-al	Mate torpedo	Torpedo Cincelado	stock	Entrega inmediata	$33,000	img/tor-al-1.jpg | img/tor-al-2.jpg | img/tor-al-3.jpg	Interior de calabaza, con virola de alpaca cincelada.	
-cam	Mate Camionero	Camionero	encargue	Por encargo	$26,000	img/cam-1.jpg	Interior de calabaza, con virola de acero.	
-tor-crio	Mate Criollo	Torpedo Criollo	stock	Entrega inmediata	$34,000	img/tor-crio-1.jpg | img/tor-crio-2.jpg	Calabaza pulida con virola de alpaca cincelada y base de cuero crudo.	
-cam-alg	Mate Algarrobo	Camionero de algarrobo	stock	Entrega inmediata	$22,000	img/cam-alg-1.jpg | img/cam-alg-2.jpg | img/cam-alg-3.jpg	Virola de acero.	
-criollo	Mate Criollo	Mate Criollo 	stock	Entrega inmediata	$18,000	img/criollo-1.jpg	Calabaza pulida con base de cuero crudo.	
-tr-sys	Termos	Termo System	stock	Entrega inmediata	$38,000	img/tr-sys-3.jpg | img/tr-sys-1.jpg | img/tr-sys-2.jpg	Termo con pico cebador, tiene la capacidad de 1,2L.	
-tr-man	Termos	Termo Media Manija	stock	Entrega inmediata	$22,000	img/tr-man-1.jpg | img/tr-man-2.jpg	Termo color gris.	
-bom-r-l	Bombillon	Bombillon Pico de Rey Liso con Bronce	stock	Entrega inmediata	$18,000	img/bom-r-l-1.jpg | img/bom-r-l-2.jpg	Compuesta por una combinacion de acero y bronce con filtro ancho.	
-b-loro	Bombilla	Pico de Loro	stock	Entrega inmediata	$5,500	img/b-loro-1.jpg | img/b-loro-2.jpg	Bombilla de acero.	
-bom-pr-cr	Bombillon	Bombillon Premium Curvo	stock	Entrega inmediata	$36,000	img/bom-pr-cr-1.jpg	Trabajo artesanal con caño cincelado, dijes en bronce y alpaca.	
-bom-r	Bombillon	Bombillon Pico de Rey	stock	Entrega inmediata	$9,000	img/bom-r-1.jpg | img/bom-r-2.jpg	Bombillono de acero.	
-b-loro-c	Bombilla	Bombilla Pico de Loro Cincelada	stock	Entrega inmediata	$12,000	img/b-loro-c-1.jpg	Bombilla de acero con caño cincelado.	
-c-cua	Canasta	Canasta Cuadrada	stock	Entrega inmediata	$18,000	img/c-cua-1.jpg | img/c-cua-2.jpg	Canasta para transportar todo lo necesario para un dia de mates.	
-c-ov	Canasta	Canasta Ovalada	stock	Entrega inmediata	$16,000	img/c-ov-1.jpg | img/c-ov-2.jpg	Canasta para llevar tu termo y mate.	
-tote	Bolso	Matera Tote Bag	stock	Entrega inmediata	$35,000	img/tote-1.jpg | img/tote-2.jpg | img/tote-3.jpg	Matera negra impermeable, gran espacio en su interior y bolsillos por fuera. Se puede usar como bolso o cartera.	
-pr-b	Accesorios	Porta Bombilla 	stock	Entrega inmediata	$0	img/pr-b-1.jpg	Se hacen a medida para el uso que le de cada persona. Madera pinotea.	
+coquito	Mate Criollo	Mate Coquito	stock	Entrega inmediata	$22,000.00	img/mate-coquito-1.jpg | img/mate-coquito-2.jpg	Calabaza pulida con Base de Cuero Crudo.
+mate-galleta	Mate Criollo	Mate Galleta	stock	Entrega inmediata	$26,000.00	img/galleta-1.jpg | img/galleta-2.jpg	Calabaza pulida con Base de Cuero Crudo con sol Argentino.
+imp-labrado	Mate Imperial	Imperial Cuero Labrado	stock	Entrega inmediata	$40,000	img/imp-repu-1.jpg |img/imp-repu-2.jpg | img/imp-repu-3.jpg	Cuenta con una calabaza premium, como con virola y fleje de alpaca.
+torp-ref	Mate Torpedo	Torpedo con Refuerzo de Alpaca	stock	Entrega inmediata	$52,000	img/tor-re-1.jpg |img/tor-re-2.jpg |img/tor-re-3.jpg	Refuerzo de base, como la virola son de alpaca.
+imp-ref	Mate Imperial	Imperial con Refuerzo de Alpaca	stock	Entrega inmediata	$50,000	img/imp-ref-1.jpg |img/imp-ref-2.jpg | img/imp-ref-3.jpg	Cuenta con una calabaza premium, como con virola,fleje y refuerzo de base de alpaca.
+tor-acero	Mate Torpedo	Torpedo Virola de Acero	stock	Entrega inmediata	$25,000	img/tor-ace-1.jpg | img/tor-ace-2.jpg | img/tor-ace-3.jpg	Virola de acero.
+imp-crudo	Mate Imperial	Imperial Cuero Crudo con Costura al Tiento	stock	Entrega inmediata	$58,000	img/imp-crudo-1.jpg | img/imp-crudo-2.jpg | img/imp-crudo-3.jpg	Cuenta con una calabaza premium, como con virola y fleje de alpaca.
+cam-crudo	Mate Camionero	Camionero de Cuero Crudo con Virola Volcada	stock	Entrega inmediata	$64,000	img/cam-cr-1.jpg | img/cam-cr-3.jpg | img/cam-cr-4.jpg 	Cuenta con una corona y detalles en bronce.
+b-ch	Bombilla	Bombilla Chata	stock	Entrega inmediata	$3,000	img/b-ch-1.jpg	Bombilla de acero.
+yer-ga	Accesorios	Yerbero de gamuza	stock	Entrega inmediata	$12,000	img/yer-ga-1.jpg | img/yer-ga-2.jpg	Cuenta con costura doble en el cierre y tiene una capacidad de 400g.
+bom-alp-lis	Bombillon	Bombillon de Alpaca y Bronce Liso	stock	Entrega inmediata	$28,000	img/bom-alp-lis-1.jpg | img/bom-alp-lis-2.jpg 	Una bombilla combinada de alpaca y bronce, con una pala ancha para que no se tape.
+bom-or	Bombillon	Bombillon Orfebre	stock	Entrega inmediata	$36,000	img/bom-or-1.jpg | img/bom-or-2.jpg	Un bombillon con caño cincelado semi curvo, con anillos diseñados y  pala ancha de alpaca.
+bom-pr	Bombillon	Bombillon Premium Semi Curvo	stock	Entrega inmediata	$36,000	img/bom-br-1.jpg | img/bom-br-2.jpg	Un bombillon con caño cincelado semi curvo, anillos diseñados de bronce y pala ancha de alpaca.
+bom-r-c	Bombillon	Bombillon Pico de Rey Cincelado con Bronce	stock	Entrega inmediata	$18,000	img/bom-r-c-1.jpg | img/bom-r-c-2.jpg	Bombillon en combinacion de acero y bronce Cincelado.
+bom-loro-a	Bombillon	Bombillon Pico e Loro	stock	Entrega inmediata	$24,000	img/bom-loro-a-1.jpg | img/bom-loro-a-2.jpg	Bombillon en combinacion de acero y bronce liso, con filtro ancho.
+Crio-vir	Mate Criollo	Criollo con Virola	stock	Entrega inmediata	$32,000	img/Crio-vir-1.jpg | img/Crio-vir-2.jpg 	Mate criollo con virola de acero y base regulable de cuero crudo.
+imp-al	Mate Imperial	Imperial de Alpaca	stock	Entrega inmediata	$30,000	img/imp-al-1.jpg | img/imp-al-2.jpg | img/imp-al-3.jpg	Interior de calabaza, con fleje y virola de alpaca.
+tor-al	Mate torpedo	Torpedo Cincelado	stock	Entrega inmediata	$33,000	img/tor-al-1.jpg | img/tor-al-2.jpg | img/tor-al-3.jpg	Interior de calabaza, con virola de alpaca cincelada.
+cam	Mate Camionero	Camionero	encargue	Por encargo	$26,000	img/cam-1.jpg	Interior de calabaza, con virola de acero.
+tor-crio	Mate Criollo	Torpedo Criollo	stock	Entrega inmediata	$34,000	img/tor-crio-1.jpg | img/tor-crio-2.jpg	Calabaza pulida con virola de alpaca cincelada y base de cuero crudo.
+cam-alg	Mate Algarrobo	Camionero de algarrobo	stock	Entrega inmediata	$22,000	img/cam-alg-1.jpg | img/cam-alg-2.jpg | img/cam-alg-3.jpg	Virola de acero.
+criollo	Mate Criollo	Mate Criollo 	stock	Entrega inmediata	$18,000	img/criollo-1.jpg	Calabaza pulida con base de cuero crudo.
+tr-sys	Termos	Termo System	stock	Entrega inmediata	$38,000	img/tr-sys-3.jpg | img/tr-sys-1.jpg | img/tr-sys-2.jpg	Termo con pico cebador, tiene la capacidad de 1,2L.
+tr-man	Termos	Termo Media Manija	stock	Entrega inmediata	$22,000	img/tr-man-1.jpg | img/tr-man-2.jpg	Termo color gris.
+bom-r-l	Bombillon	Bombillon Pico de Rey Liso con Bronce	stock	Entrega inmediata	$18,000	img/bom-r-l-1.jpg | img/bom-r-l-2.jpg	Compuesta por una combinacion de acero y bronce con filtro ancho.
+b-loro	Bombilla	Pico de Loro	stock	Entrega inmediata	$5,500	img/b-loro-1.jpg | img/b-loro-2.jpg	Bombilla de acero.
+bom-pr-cr	Bombillon	Bombillon Premium Curvo	stock	Entrega inmediata	$36,000	img/bom-pr-cr-1.jpg	Trabajo artesanal con caño cincelado, dijes en bronce y alpaca.
+bom-r	Bombillon	Bombillon Pico de Rey	stock	Entrega inmediata	$9,000	img/bom-r-1.jpg | img/bom-r-2.jpg	Bombillono de acero.
+b-loro-c	Bombilla	Bombilla Pico de Loro Cincelada	stock	Entrega inmediata	$12,000	img/b-loro-c-1.jpg	Bombilla de acero con caño cincelado.
+c-cua	Canasta	Canasta Cuadrada	stock	Entrega inmediata	$18,000	img/c-cua-1.jpg | img/c-cua-2.jpg	Canasta para transportar todo lo necesario para un dia de mates.
+c-ov	Canasta	Canasta Ovalada	stock	Entrega inmediata	$16,000	img/c-ov-1.jpg | img/c-ov-2.jpg	Canasta para llevar tu termo y mate.
+tote	Bolso	Matera Tote Bag	stock	Entrega inmediata	$35,000	img/tote-1.jpg | img/tote-2.jpg | img/tote-3.jpg	Matera negra impermeable, gran espacio en su interior y bolsillos por fuera. Se puede usar como bolso o cartera.
+pr-b	Accesorios	Porta Bombilla 	stock	Entrega inmediata	$0	img/pr-b-1.jpg	Se hacen a medida para el uso que le de cada persona. Madera pinotea.
+cr-reg	Mate Criollo	Mate Criollo con Virola de Acero 	stock	Entrega inmediata	$26,000	img/cr-reg-1.jpg | img/cr-reg-2.jpg | img/cr-reg-3.jpg | img/cr-reg-4.jpg	Compuesto por una virola de acero, con calabaza pulida y base de cuero crudo regulable.	
 `.trim();
 
 function parsearPrecio(valor) {
