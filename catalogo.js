@@ -240,16 +240,15 @@ function esItemDeBombillas(catNormalizada, nombreNormalizado) {
   );
 }
 
+let subBarraMatesAbierta = false;
+let subBarraBombillasAbierta = false;
+
 function actualizarVisibilidadSubBarras() {
   if (subBarraMates) {
-    const mostrarMates = filtroCategoriaActual === "mates" || SUBTIPOS_MATES.includes(filtroCategoriaActual);
-    subBarraMates.classList.toggle("abierta", mostrarMates);
+    subBarraMates.classList.toggle("abierta", subBarraMatesAbierta);
   }
   if (subBarraBombillas) {
-    const mostrarBombillas =
-      filtroCategoriaActual === "bombillas y bombillones" ||
-      SUBTIPOS_BOMBILLAS.includes(filtroCategoriaActual);
-    subBarraBombillas.classList.toggle("abierta", mostrarBombillas);
+    subBarraBombillas.classList.toggle("abierta", subBarraBombillasAbierta);
   }
 }
 
@@ -615,15 +614,37 @@ botonesFiltro.forEach(btn => {
 
 botonesCategoria.forEach(btn => {
   btn.addEventListener("click", () => {
-    botonesCategoria.forEach(b => b.classList.remove("activo"));
-    btn.classList.add("activo");
-
     const cat = btn.dataset.categoria;
+    const yaEstabaActiva = btn.classList.contains("activo");
+
     if (cat === "mates") {
+      if (yaEstabaActiva) {
+        // Si ya estaba seleccionado Mates, alterna abrir/cerrar la sub-barra sin perder el filtro
+        subBarraMatesAbierta = !subBarraMatesAbierta;
+        actualizarVisibilidadSubBarras();
+        return;
+      }
+      subBarraMatesAbierta = true;
+      subBarraBombillasAbierta = false;
       botonesSubCategoria.forEach((sb, idx) => sb.classList.toggle("activo", idx === 0));
     } else if (cat === "bombillas y bombillones") {
+      if (yaEstabaActiva) {
+        // Si ya estaba seleccionado Bombillas / Bombillones, alterna abrir/cerrar la sub-barra
+        subBarraBombillasAbierta = !subBarraBombillasAbierta;
+        actualizarVisibilidadSubBarras();
+        return;
+      }
+      subBarraBombillasAbierta = true;
+      subBarraMatesAbierta = false;
       botonesSubBombilla.forEach((sb, idx) => sb.classList.toggle("activo", idx === 0));
+    } else {
+      // Si toca Todas las categorías, Termos o Accesorios, cierra ambas sub-barras
+      subBarraMatesAbierta = false;
+      subBarraBombillasAbierta = false;
     }
+
+    botonesCategoria.forEach(b => b.classList.remove("activo"));
+    btn.classList.add("activo");
     renderizarProductos(filtroEstadoActual, cat);
   });
 });
@@ -632,6 +653,9 @@ botonesSubCategoria.forEach(btn => {
   btn.addEventListener("click", () => {
     botonesSubCategoria.forEach(b => b.classList.remove("activo"));
     btn.classList.add("activo");
+
+    subBarraMatesAbierta = true;
+    subBarraBombillasAbierta = false;
 
     botonesCategoria.forEach(b => {
       b.classList.toggle("activo", b.dataset.categoria === "mates");
@@ -645,6 +669,9 @@ botonesSubBombilla.forEach(btn => {
   btn.addEventListener("click", () => {
     botonesSubBombilla.forEach(b => b.classList.remove("activo"));
     btn.classList.add("activo");
+
+    subBarraBombillasAbierta = true;
+    subBarraMatesAbierta = false;
 
     botonesCategoria.forEach(b => {
       b.classList.toggle("activo", b.dataset.categoria === "bombillas y bombillones");
