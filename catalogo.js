@@ -38,7 +38,7 @@ c-cua	Canasta	Canasta Cuadrada	stock	Entrega inmediata	$18,000	img/c-cua-1.jpg |
 c-ov	Canasta	Canasta Ovalada	stock	Entrega inmediata	$16,000	img/c-ov-1.jpg | img/c-ov-2.jpg	Canasta para llevar tu termo y mate.
 tote	Bolso	Matera Tote Bag	stock	Entrega inmediata	$35,000	img/tote-1.jpg | img/tote-2.jpg | img/tote-3.jpg	Matera negra impermeable, gran espacio en su interior y bolsillos por fuera. Se puede usar como bolso o cartera.
 pr-b	Accesorios	Porta Bombilla 	stock	Entrega inmediata	$0	img/pr-b-1.jpg	Se hacen a medida para el uso que le de cada persona. Madera pinotea.
-cr-reg	Mate Criollo	Mate Criollo con Virola de Acero 	stock	Entrega inmediata	$26,000	img/cr-reg-1.jpg | img/cr-reg-2.jpg | img/cr-reg-3.jpg | img/cr-reg-4.jpg	Compuesto por una virola de acero, con calabaza pulida y base de cuero crudo regulable.	
+cr-reg	Mate Criollo	Mate Criollo con Virola de Acero 	stock	Entrega inmediata	$26,000	img/cr-reg-1.jpg | img/cr-reg-2.jpg | img/cr-reg-3.jpg | img/cr-reg-4.jpg	Compuesto por una virola de acero, con calabaza pulida y base de cuero crudo regulable.
 `.trim();
 
 function parsearPrecio(valor) {
@@ -135,6 +135,9 @@ const modalBtnWsp = document.getElementById("modal-btn-wsp");
 
 let filtroEstadoActual = "todos";
 let filtroCategoriaActual = "todas";
+const inputBuscador = document.getElementById("buscador-modelo");
+const btnLimpiarBusqueda = document.getElementById("btn-limpiar-busqueda");
+let textoBusquedaActual = "";
 const indiceFotoTarjeta = {};
 let fotosModalActuales = [];
 let indiceFotoModal = 0;
@@ -153,6 +156,8 @@ const SUBTIPOS_MATES = [
   "mates torpedos",
   "mates de algarrobo",
   "mate de algarrobo",
+  "mate algarrobo",
+  "mates algarrobo",
   "algarrobo"
 ];
 
@@ -275,6 +280,16 @@ function coincideCategoria(prod, categoriaSeleccionada) {
 
   if (sel === "mates") {
     return esCategoriaDeMate(catProd);
+  }
+
+  if (
+    sel === "mate algarrobo" ||
+    sel === "mates algarrobo" ||
+    sel === "mate de algarrobo" ||
+    sel === "mates de algarrobo" ||
+    sel === "algarrobo"
+  ) {
+    return catProd.includes("algarrobo") || nombreProd.includes("algarrobo");
   }
 
   return catProd === sel || catProd.includes(sel);
@@ -496,6 +511,8 @@ function renderizarProductos(filtroEstado = filtroEstadoActual, filtroCategoria 
 
   const estadoNormalizado = normalizarTexto(filtroEstado);
 
+ const textoNormalizado = normalizarTexto(textoBusquedaActual);
+
   const filtrados = productos.filter(p => {
     let pasaEstado = true;
     if (estadoNormalizado === "stock") {
@@ -505,7 +522,19 @@ function renderizarProductos(filtroEstado = filtroEstadoActual, filtroCategoria 
     }
 
     const pasaCategoria = coincideCategoria(p, filtroCategoria);
-    return pasaEstado && pasaCategoria;
+
+    let pasaBusqueda = true;
+    if (textoNormalizado) {
+      const camposProducto = normalizarTexto([
+        p.nombre,
+        p.categoria,
+        p.detalle,
+        p.descripcionLarga || ""
+      ].join(" "));
+      pasaBusqueda = camposProducto.includes(textoNormalizado);
+    }
+
+    return pasaEstado && pasaCategoria && pasaBusqueda;
   });
 
   if (filtrados.length === 0) {
@@ -626,3 +655,28 @@ botonesSubBombilla.forEach(btn => {
 });
 
 renderizarProductos();
+
+function actualizarEstadoBotonLimpiar() {
+  if (!btnLimpiarBusqueda) return;
+  btnLimpiarBusqueda.classList.toggle("visible", Boolean(textoBusquedaActual.trim()));
+}
+
+if (inputBuscador) {
+  inputBuscador.addEventListener("input", (e) => {
+    textoBusquedaActual = e.target.value || "";
+    actualizarEstadoBotonLimpiar();
+    renderizarProductos(filtroEstadoActual, filtroCategoriaActual);
+  });
+}
+
+if (btnLimpiarBusqueda) {
+  btnLimpiarBusqueda.addEventListener("click", () => {
+    textoBusquedaActual = "";
+    if (inputBuscador) {
+      inputBuscador.value = "";
+      inputBuscador.focus();
+    }
+    actualizarEstadoBotonLimpiar();
+    renderizarProductos(filtroEstadoActual, filtroCategoriaActual);
+  });
+}

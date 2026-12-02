@@ -48,7 +48,7 @@
 
     <div class="navegacion-categorias">
       <div class="barra-categorias" role="tablist" aria-label="Filtrar por categoría">
-        <button type="button" class="categoria-btn activo" data-categoria="todas">Todos las categorías</button>
+        <button type="button" class="categoria-btn activo" data-categoria="todas">Todas las categorías</button>
         <button type="button" class="categoria-btn categoria-btn-mates" data-categoria="mates">
           Mates <span class="flecha-sub">▾</span>
         </button>
@@ -65,13 +65,34 @@
         <button type="button" class="sub-categoria-btn" data-subcategoria="mate imperial">Mate Imperial</button>
         <button type="button" class="sub-categoria-btn" data-subcategoria="mate camionero">Mate Camionero</button>
         <button type="button" class="sub-categoria-btn" data-subcategoria="mate torpedo">Mate Torpedo</button>
-        <button type="button" class="sub-categoria-btn" data-subcategoria="mates de algarrobo">Mates de Algarrobo</button>
+        <button type="button" class="sub-categoria-btn" data-subcategoria="mates algarrobo">Mates Algarrobo</button>
       </div>
 
       <div id="sub-categorias-bombillas" class="sub-categorias-mates" role="tablist" aria-label="Tipos de bombillas y bombillones">
         <button type="button" class="sub-bombilla-btn activo" data-subbombilla="bombillas y bombillones">Todos (bombillas y bombillones)</button>
         <button type="button" class="sub-bombilla-btn" data-subbombilla="bombillas">Bombillas</button>
         <button type="button" class="sub-bombilla-btn" data-subbombilla="bombillones">Bombillones</button>
+      </div>
+    </div>
+    <div class="barra-busqueda" role="search">
+      <div class="buscador-campo">
+        <input
+          type="search"
+          id="buscador-modelo"
+          class="buscador-input"
+          placeholder="Buscar modelo o detalle (ej: camionero, imperial, torpedo, algarrobo, alpaca)..."
+          aria-label="Buscar modelo o característica"
+          autocomplete="off"
+        />
+        <button
+          type="button"
+          id="btn-limpiar-busqueda"
+          class="buscador-limpiar"
+          aria-label="Limpiar búsqueda"
+          title="Limpiar búsqueda"
+        >
+          &times;
+        </button>
       </div>
     </div>
 
