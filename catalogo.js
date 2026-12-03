@@ -8,7 +8,7 @@ const DATOS_PLANILLA_TSV = `
 coquito	Mate Criollo	Mate Coquito	stock	Entrega inmediata	$22,000.00	img/mate-coquito-1.jpg | img/mate-coquito-2.jpg	Calabaza pulida con Base de Cuero Crudo.
 mate-galleta	Mate Criollo	Mate Galleta	stock	Entrega inmediata	$26,000.00	img/galleta-1.jpg | img/galleta-2.jpg	Calabaza pulida con Base de Cuero Crudo con sol Argentino.
 imp-labrado	Mate Imperial	Imperial Cuero Labrado	stock	Entrega inmediata	$40,000	img/imp-repu-1.jpg |img/imp-repu-2.jpg | img/imp-repu-3.jpg	Cuenta con una calabaza premium, como con virola y fleje de alpaca.
-torp-ref	Mate Torpedo	Torpedo con Refuerzo de Alpaca	stock	Entrega inmediata	$52,000	img/tor-re-1.jpg |img/tor-re-2.jpg |img/tor-re-3.jpg	Refuerzo de base, como la virola son de alpaca.
+torp-ref	Mate Torpedo	Torpedo con Refuerzo de Alpaca	stock	Entrega inmediata	$52,000	img/tor-re-1.jpg |img/tor-re-2.jpg | img/tor-re-3.jpg	Refuerzo de base, como la virola son de alpaca.
 imp-ref	Mate Imperial	Imperial con Refuerzo de Alpaca	stock	Entrega inmediata	$50,000	img/imp-ref-1.jpg |img/imp-ref-2.jpg | img/imp-ref-3.jpg	Cuenta con una calabaza premium, como con virola,fleje y refuerzo de base de alpaca.
 tor-acero	Mate Torpedo	Torpedo Virola de Acero	stock	Entrega inmediata	$25,000	img/tor-ace-1.jpg | img/tor-ace-2.jpg | img/tor-ace-3.jpg	Virola de acero.
 imp-crudo	Mate Imperial	Imperial Cuero Crudo con Costura al Tiento	stock	Entrega inmediata	$58,000	img/imp-crudo-1.jpg | img/imp-crudo-2.jpg | img/imp-crudo-3.jpg	Cuenta con una calabaza premium, como con virola y fleje de alpaca.
@@ -23,7 +23,7 @@ bom-loro-a	Bombillon	Bombillon Pico e Loro	stock	Entrega inmediata	$24,000	img/b
 Crio-vir	Mate Criollo	Criollo con Virola	stock	Entrega inmediata	$32,000	img/Crio-vir-1.jpg | img/Crio-vir-2.jpg 	Mate criollo con virola de acero y base regulable de cuero crudo.
 imp-al	Mate Imperial	Imperial de Alpaca	stock	Entrega inmediata	$30,000	img/imp-al-1.jpg | img/imp-al-2.jpg | img/imp-al-3.jpg	Interior de calabaza, con fleje y virola de alpaca.
 tor-al	Mate torpedo	Torpedo Cincelado	stock	Entrega inmediata	$33,000	img/tor-al-1.jpg | img/tor-al-2.jpg | img/tor-al-3.jpg	Interior de calabaza, con virola de alpaca cincelada.
-cam	Mate Camionero	Camionero	encargue	Por encargo	$26,000	img/cam-1.jpg	Interior de calabaza, con virola de acero.
+cam	Mate Camionero	Camionero	encargue	Por encargue	$26,000	img/cam-1.jpg	Interior de calabaza, con virola de acero.
 tor-crio	Mate Criollo	Torpedo Criollo	stock	Entrega inmediata	$34,000	img/tor-crio-1.jpg | img/tor-crio-2.jpg	Calabaza pulida con virola de alpaca cincelada y base de cuero crudo.
 cam-alg	Mate Algarrobo	Camionero de algarrobo	stock	Entrega inmediata	$22,000	img/cam-alg-1.jpg | img/cam-alg-2.jpg | img/cam-alg-3.jpg	Virola de acero.
 criollo	Mate Criollo	Mate Criollo 	stock	Entrega inmediata	$18,000	img/criollo-1.jpg	Calabaza pulida con base de cuero crudo.
@@ -180,7 +180,7 @@ function normalizarTexto(texto) {
 
 function esEstadoEncargo(estadoTexto) {
   const est = normalizarTexto(estadoTexto);
-  return est === "encargo" || est.includes("encarg");
+  return est === "encargo" || est === "encargue" || est.includes("encarg");
 }
 
 function esEstadoStock(estadoTexto) {
@@ -378,7 +378,7 @@ function abrirModalProducto(idProducto) {
   );
 
   const esStock = !esEstadoEncargo(prod.estado);
-  const textoBadge = esStock ? "Entrega inmediata" : "Por encargo";
+  const textoBadge = esStock ? "Entrega inmediata" : "Por encargue";
   const precioTexto = formatearPrecio(prod.precio);
   const mensajeWsp = construirMensajeWhatsAppProducto(prod, textoBadge, precioTexto);
 
@@ -390,7 +390,7 @@ function abrirModalProducto(idProducto) {
   }
   if (modalDescripcion) modalDescripcion.textContent = prod.descripcionLarga || prod.detalle;
   if (modalPrecio) modalPrecio.textContent = precioTexto;
-  if (modalDemora) modalDemora.textContent = prod.demora;
+  if (modalDemora) modalDemora.textContent = "";
   if (modalBtnWsp) {
     modalBtnWsp.textContent = esStock ? "Pedir por WhatsApp" : "Encargar por WhatsApp";
     modalBtnWsp.href = crearLinkWhatsApp(mensajeWsp);
@@ -509,14 +509,13 @@ function renderizarProductos(filtroEstado = filtroEstadoActual, filtroCategoria 
   actualizarVisibilidadSubBarras();
 
   const estadoNormalizado = normalizarTexto(filtroEstado);
-
- const textoNormalizado = normalizarTexto(textoBusquedaActual);
+  const textoNormalizado = normalizarTexto(textoBusquedaActual);
 
   const filtrados = productos.filter(p => {
     let pasaEstado = true;
     if (estadoNormalizado === "stock") {
       pasaEstado = esEstadoStock(p.estado);
-    } else if (estadoNormalizado === "encargo") {
+    } else if (estadoNormalizado === "encargo" || estadoNormalizado === "encargue") {
       pasaEstado = esEstadoEncargo(p.estado);
     }
 
@@ -548,7 +547,7 @@ function renderizarProductos(filtroEstado = filtroEstadoActual, filtroCategoria 
 
     const esStock = !esEstadoEncargo(prod.estado);
     const claseBadge = esStock ? "badge-stock" : "badge-encargo";
-    const textoBadge = esStock ? "Entrega inmediata" : "Por encargo";
+    const textoBadge = esStock ? "Entrega inmediata" : "Por encargue";
     const precioTexto = formatearPrecio(prod.precio);
     const mensajeWsp = construirMensajeWhatsAppProducto(prod, textoBadge, precioTexto);
 
@@ -580,7 +579,6 @@ function renderizarProductos(filtroEstado = filtroEstadoActual, filtroCategoria 
           <div class="tarjeta-pie">
             <div class="fila-precio">
               <span class="precio">${precioTexto}</span>
-              <span class="demora-texto">${prod.demora}</span>
             </div>
             <button type="button" class="btn-ver-detalle">
               Ver fotos y detalle
@@ -619,7 +617,6 @@ botonesCategoria.forEach(btn => {
 
     if (cat === "mates") {
       if (yaEstabaActiva) {
-        // Si ya estaba seleccionado Mates, alterna abrir/cerrar la sub-barra sin perder el filtro
         subBarraMatesAbierta = !subBarraMatesAbierta;
         actualizarVisibilidadSubBarras();
         return;
@@ -629,7 +626,6 @@ botonesCategoria.forEach(btn => {
       botonesSubCategoria.forEach((sb, idx) => sb.classList.toggle("activo", idx === 0));
     } else if (cat === "bombillas y bombillones") {
       if (yaEstabaActiva) {
-        // Si ya estaba seleccionado Bombillas / Bombillones, alterna abrir/cerrar la sub-barra
         subBarraBombillasAbierta = !subBarraBombillasAbierta;
         actualizarVisibilidadSubBarras();
         return;
@@ -638,7 +634,6 @@ botonesCategoria.forEach(btn => {
       subBarraMatesAbierta = false;
       botonesSubBombilla.forEach((sb, idx) => sb.classList.toggle("activo", idx === 0));
     } else {
-      // Si toca Todas las categorías, Termos o Accesorios, cierra ambas sub-barras
       subBarraMatesAbierta = false;
       subBarraBombillasAbierta = false;
     }
