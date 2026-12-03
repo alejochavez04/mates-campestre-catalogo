@@ -3,9 +3,9 @@ const WHATSAPP_NUMBER_RAW = "5493454398689";
 const WHATSAPP_NUMBER = WHATSAPP_NUMBER_RAW.replace(/\D/g, "");
 
 // Pegá acá las filas que copies directamente de tu planilla (con o sin encabezados)
-// Columnas esperadas: id | categoria | nombre | estado | demora | precio | imagenes | detalle | descripcionLarga
+// Columnas esperadas: id | categoria | nombre | estado | demora | precio | imagenes | detalle | descripcionLarga | precioAnterior (opcional)
 const DATOS_PLANILLA_TSV = `
-coquito	Mate Criollo	Mate Coquito	stock	Entrega inmediata	$22,000.00	img/mate-coquito-1.jpg | img/mate-coquito-2.jpg	Calabaza pulida con Base de Cuero Crudo.
+  coquito	Mate Criollo	Mate Coquito	stock	Entrega inmediata	$22,000.00	img/mate-coquito-1.jpg | img/mate-coquito-2.jpg	Calabaza pulida con Base de Cuero Crudo.
 mate-galleta	Mate Criollo	Mate Galleta	stock	Entrega inmediata	$26,000.00	img/galleta-1.jpg | img/galleta-2.jpg	Calabaza pulida con Base de Cuero Crudo con sol Argentino.
 torp-ref	Mate Torpedo	Torpedo con Refuerzo de Alpaca	stock	Entrega inmediata	$52,000	img/tor-re-1.jpg |img/tor-re-2.jpg |img/tor-re-3.jpg	Refuerzo de base, como la virola son de alpaca.
 imp-ref	Mate Imperial	Imperial con Refuerzo de Alpaca	stock	Entrega inmediata	$50,000	img/imp-ref-1.jpg |img/imp-ref-2.jpg | img/imp-ref-3.jpg	Cuenta con una calabaza premium, como con virola,fleje y refuerzo de base de alpaca.
@@ -17,7 +17,7 @@ yer-ga	Accesorios	Yerbero de gamuza	stock	Entrega inmediata	$12,000	img/yer-ga-1
 bom-alp-lis	Bombillon	Bombillon de Alpaca y Bronce Liso	stock	Entrega inmediata	$28,000	img/bom-alp-lis-1.jpg | img/bom-alp-lis-2.jpg 	Una bombilla combinada de alpaca y bronce, con una pala ancha para que no se tape.
 bom-or	Bombillon	Bombillon Orfebre	stock	Entrega inmediata	$36,000	img/bom-or-1.jpg | img/bom-or-2.jpg	Un bombillon con caño cincelado semi curvo, con anillos diseñados y  pala ancha de alpaca.
 bom-pr	Bombillon	Bombillon Premium Semi Curvo	stock	Entrega inmediata	$36,000	img/bom-br-1.jpg | img/bom-br-2.jpg	Un bombillon con caño cincelado semi curvo, anillos diseñados de bronce y pala ancha de alpaca.
-bom-r-c	Bombillon	Bombillon Pico de Rey Cincelado con Bronce	stock	Entrega inmediata	$18,000	img/bom-r-c-1.jpg | img/bom-r-c-2.jpg	Bombillon en combinacion de acero y bronce Cincelado.
+bom-r-c	Bombillon	Bombillon Pico de Rey Cincelado con Bronce	stock	Entrega inmediata	$20,000	img/bom-r-c-1.jpg | img/bom-r-c-2.jpg	Bombillon en combinacion de acero y bronce Cincelado.
 bom-loro-a	Bombillon	Bombillon Pico de Loro	stock	Entrega inmediata	$24,000	img/bom-loro-a-1.jpg | img/bom-loro-a-2.jpg	Bombillon en combinacion de acero y bronce liso, con filtro ancho.
 Crio-vir	Mate Criollo	Criollo con Virola	stock	Entrega inmediata	$32,000	img/Crio-vir-1.jpg | img/Crio-vir-2.jpg 	Mate criollo con virola de acero y base regulable de cuero crudo.
 imp-al	Mate Imperial	Imperial de Alpaca	stock	Entrega inmediata	$34,000	img/imp-al-1.jpg | img/imp-al-2.jpg | img/imp-al-3.jpg	Interior de calabaza, con fleje y virola de alpaca.
@@ -43,22 +43,33 @@ imp-labrado	Mate Imperial	Imperial Cuero Repujado	encargue	Por Encargue	$40,000	
 imp-r-b	Mate Imperial	Imperial con Refuerzos y Bolitas	encargue	Por Encargue	$56,000	img/imp-r-b-1.jpg | img/imp-r-b-2.jpg 	Compuesto por una calabaza seleccionada,tanto la virola lisa como su guarda y los refuerzos de la base son de 100% alpaca.
 imp-c	Mate Imperial	Imperial de Cuero Croco	encargue	Por Encargue	$38,000	img/imp-c-1.jpg	Interior de calabaza, tanto su virola lisa como su guarda son 100% alpaca.
 imp-cr-ref	Mate imperial	Imperial de Cuero Crudo al tiento con Refuerzos 	encargue	Por Encargue	$74,000	img/imp-cr-ref-1.jpg | img/imp-cr-ref-2.jpg 	Calabaza seleccionada, tanto su virola como su guarda y el refuerzo de la base son 100% alpaca. Combinado con cuero crudo y una costura al tiento.
-cn-c-c	Canasta	Canasta de Cuero Cuadrada	encargue	Por Encargue	$48,000	img/cn-c-c-1.jpg 	Producto con 100% cuero.
-cn-c-o	Canasta	Canasta de Cuero Ovalada	encargue	Por Encargue	$46,000	img/cn-c-o-1.jpg	Producto con 100% cuero.
-b-bar	Canasta	Bolso Bari	encargue	Por Encargue	$38,000	img/b-bar1.jpg	Producto con doble cierre y sujetador de termo.
+cn-c-c	Canasta	Canasta de Cuero Cuadrada	encargue	Por Encargue	$48,000	img/cn-c-c-1.jpg 	Canasta matera cuadrada en cuero vacuno negro con costuras claras a contraste, remaches reforzados y manija rígida.
+cn-c-o	Canasta	Canasta de Cuero Ovalada	encargue	Por Encargue	$46,000	img/cn-c-o-1.jpg	Canasta matera ovalada en cuero vacuno negro con labrado sutil, costuras claras a contraste, remaches y manija rígida.
+b-bar	Canasta	Bolso Bari	encargue	Por Encargue	$38,000	img/b-bar1.jpg	Bolso materocon detalles y manija en cuero suela, sujetador de termo,apertura frontal amplia y bolsillos laterales con doble cierre. Disponible en negro, verde oliva y arena
 t-m-n	Termo	Termo media manija 	encargue	Por Encargue	$28,000	img/t-m-n-1.jpg | img/t-m-n-2.jpg | img/t-m-n-3.jpg	Termo media manija color negro.
-p-ter	Canasta	Porta termo	encargue	Por Encargue	$20,000.00	img/p-ter-1.jpg	
-tor-c	Torpedo	Torpedo Cuero Crudo	encargue	por Encargue	$54,000	img/tor-c-1.jpg | img/tor-c-2.jpg 	
+p-ter	Canasta	Porta termo	encargue	Por Encargue	$20,000.00	img/p-ter-1.jpg	Matera de cuero negro con costura blanca en el borde, manija superior y tiras laterales.
+tor-c	Torpedo	Torpedo Cuero Crudo	encargue	por Encargue	$54,000	img/tor-c-1.jpg | img/tor-c-2.jpg 	Mate Torpedode calabaza forrado en cuero crudo claro con costura al tiento a mano, base de cuatro patas y virola de alpaca cincelada.
 tor-c-lac	Torpedo 	Torpedo Cuero Crudo al Lacre	encargue	por Encargue	$65,000	img/tor-c-lac-1.jpg |img/tor-c-lac-2.jpg	Interior de calabaza, forrado a mano con costura tiento. Tanto su virola al lacre como el refuezo de la base son de 100% alpaca.
 tor-c-ref	Torpedo	Torpedo de Cuero Crudo con refuerzo	encargue	Por Encargue	$72,000	img/tor-c-ref-1.jpg	Interior de calabaza, forrado a mano con costura doble. Tanto su virola como el refuezo de la base son de 100% alpaca.
 tor-lac	Torpedo	Torpedo al Lacre	encargue	Por Encargue	$59,000	img/tor-lac-1.jpg	Interior de calabaza con virola trabajada a mano.
-tor-lac-br	Torpedo 	Torpedo al Lacre con Aro de Bronce	encargue	Por Encargue	$61,000	img/tor-lac-br-1.jpg	
-tor-cr-lc	Criollo	Torpedo al Lacre Criollo	encargue	por Encargue	$58,000		Interior de calabaza, cuero con costuras a mano, virola trabajado al lacre y una base de cuero.
-imp-cr-rep	Criollo	Imperial Criollo cuero Repujado 	encargue	por Encargue	$46,000		Interior de calabaza, cuero repujado, virola mixta y una base de cuero.
+tor-lac-br	Torpedo 	Torpedo al Lacre con Aro de Bronce	encargue	Por Encargue	$61,000	img/tor-lac-br-1.jpg	Mate de calabaza en cuero bordó con base de cuatro patas a juego y virola mixta cincelada con guarda floral y detalle trenzado.
+tor-cr-lc	Criollo	Torpedo al Lacre Criollo	encargue	por Encargue	$58,000	img/tor-cr-lc-1.jpg | img/tor-cr-lc-1.jpg	Interior de calabaza, cuero con costuras a mano, virola trabajado al lacre y una base de cuero.
+imp-cr-cal	Criollo	Imperial Criollo	encargue	por Encargue	$34,500	img/imp-cr-cal.jpg	Mate de calabaza pulida, con virola lis y guarda de 100% alpaca, acompañado de una base de cuero crudo.
+imp-cr-liso	Criollo	Imperial Criollo Liso	encargue	por Encargue	$38,000	img/imp-cr-liso.jpg	Mate artesanal de calabaza forrado en cuero negro con costuras cruzadas, posamate de cuero a juego y virola ancha cincelada con guarda geométr
+imp-cr-rep	Criollo	Imperial Criollo cuero Repujado 	encargue	por Encargue	$46,000	img/imp-cr-rep.jpg	Interior de calabaza, cuero repujado, virola mixta y una base de cuero.
 ran	Algarrobo	Ranchero	encargue	por Encargue	$32,000	img/ran-1.jpg 	Mate de algarrobo, pintado. Con detalle de la cruz en su frente.
-tote-cr	Canasta	Tote bag Cremita	encargue	por Encargue	$35,000		Matera Cremita impermeable, gran espacio en su interior y bolsillos por fuera. Se puede usar como bolso o cartera.
+tote-cr	Canasta	Tote bag Cremita	encargue	por Encargue	$35,000	img/tote-cr-1.jpg	Matera Cremita impermeable, gran espacio en su interior y bolsillos por fuera. Se puede usar como bolso o cartera.
 imp-r-b-rep	Imperial	Imperial con Refuerzos y Bolitas Repujado	encargue	por Encargue	$58,000	img/imp-r-b-rep-1.jpg | img/imp-r-b-rep-2.jpg | img/imp-r-b-rep-3.jpg  | img/imp-r-b-rep-4.jpg 	Compuesto por una calabaza seleccionada,tanto la virola lisa como su guarda y los refuerzos de la base son de 100% alpaca. Combinado con su cuero repujado.
 c-aut	Canasta	Porta mate	encargue	por Encargue	$10,000	img/c-aut-1.jpg	Porta mate para el auto.
+
+
+comb-1	Ofertas	Combo 1	stock	Entrega inmediata	$58,950	img/comb-1.jpeg	Mate coquito, termo system y bombilla pico de loro.
+comb-2	Ofertas	Combo 2	stock	Entrega inmediata	$50,400	img/comb-2.jpeg	Mate Galleta, termo media manija gris y bombilla pico de rey.
+comb-3	Ofertas	Combo 3	stock	Entrega inmediata	$81,900	img/comb-3.jpeg	Torpedo Cincelado de Alpaca, termo system y bombillon pico de rey cincelado de bronce.
+comb-4	Ofertas	Combo 4	stock	Entrega inmediata	$113,400	img/comb-4.jpeg	Mate imperial de cuero crudo con costura al tiento, termo system y pico de loro de alpaca.
+comb-5	Ofertas	Combo 5	stock	Entrega inmediata	$64,800	img/comb-5.jpeg	Mate criollo con virola de acero y base de cuero crudo, bombillon premium de alpaca y bronce y yerbero de gamuza.
+comb-6	Ofertas	Combo 6	stock	Entrega inmediata	$65,700	img/comb-6.jpeg	Mate torpedo con virola cincelada y refuerzo en la base de 100% alpaca, bombillon pico de rey y yerbero de gamuza
+comb-7	Ofertas	Combo 7	stock	Entrega inmediata	$54,900	img/comb-7.jpeg	Torpedo con virola de acero y bombilon premium.
 `.trim();
 
 function parsearPrecio(valor) {
@@ -103,7 +114,8 @@ function cargarProductosDesdeTSV(tsv) {
         precioRaw = "",
         imagenesRaw = "",
         detalle = "",
-        descripcionLarga = ""
+        descripcionLarga = "",
+        precioAnteriorRaw = ""
       ] = cols.map(c => (c || "").trim());
 
       const imagenes = parsearImagenes(imagenesRaw);
@@ -115,6 +127,7 @@ function cargarProductosDesdeTSV(tsv) {
         estado: estado.toLowerCase() || "stock",
         demora,
         precio: parsearPrecio(precioRaw),
+        precioAnterior: parsearPrecio(precioAnteriorRaw),
         imagen: imagenes.length > 1 ? imagenes : (imagenes[0] || ""),
         detalle,
         descripcionLarga: descripcionLarga || undefined
@@ -128,6 +141,9 @@ const productos = [
 ];
 
 const grilla = document.getElementById("grilla-productos");
+const seccionOfertas = document.getElementById("seccion-ofertas");
+const grillaOfertas = document.getElementById("grilla-ofertas");
+const btnVerTodasOfertas = document.getElementById("btn-ver-todas-ofertas");
 const botonesFiltro = document.querySelectorAll(".filtro-btn");
 const botonesCategoria = document.querySelectorAll(".categoria-btn");
 const subBarraMates = document.getElementById("sub-categorias-mates");
@@ -148,9 +164,10 @@ const modalMiniaturas = document.getElementById("modal-miniaturas");
 const modalCategoria = document.getElementById("modal-categoria");
 const modalTitulo = document.getElementById("modal-titulo");
 const modalBadge = document.getElementById("modal-badge");
+const modalBadgeOferta = document.getElementById("modal-badge-oferta");
 const modalDescripcion = document.getElementById("modal-descripcion");
+const modalFilaPrecio = document.getElementById("modal-fila-precio");
 const modalPrecio = document.getElementById("modal-precio");
-const modalDemora = document.getElementById("modal-demora");
 const modalBtnWsp = document.getElementById("modal-btn-wsp");
 
 let filtroEstadoActual = "todos";
@@ -208,6 +225,34 @@ function esEstadoStock(estadoTexto) {
   return est === "stock" || est.includes("stock") || est.includes("inmediata");
 }
 
+function esProductoEnOferta(prod) {
+  const tieneDescuentoReal =
+    typeof prod.precioAnterior === "number" &&
+    !Number.isNaN(prod.precioAnterior) &&
+    typeof prod.precio === "number" &&
+    !Number.isNaN(prod.precio) &&
+    prod.precioAnterior > prod.precio;
+
+  const marcadoEnEstado = normalizarTexto(prod.estado).includes("oferta");
+  const marcadoEnCategoria = normalizarTexto(prod.categoria).includes("oferta");
+  return tieneDescuentoReal || marcadoEnEstado || marcadoEnCategoria;
+}
+
+function calcularPorcentajeOff(prod) {
+  if (
+    typeof prod.precioAnterior === "number" &&
+    !Number.isNaN(prod.precioAnterior) &&
+    prod.precioAnterior > 0 &&
+    typeof prod.precio === "number" &&
+    !Number.isNaN(prod.precio) &&
+    prod.precioAnterior > prod.precio
+  ) {
+    const pct = Math.round(((prod.precioAnterior - prod.precio) / prod.precioAnterior) * 100);
+    return pct > 0 ? `-${pct}% OFF` : "Oferta";
+  }
+  return "Oferta";
+}
+
 function normalizarImagenes(imagen) {
   if (Array.isArray(imagen)) {
     return imagen.filter(Boolean);
@@ -226,12 +271,16 @@ function crearLinkWhatsApp(mensaje) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
 }
 
-function construirMensajeWhatsAppProducto(prod, textoBadge, precioTexto) {
+function construirMensajeWhatsAppProducto(prod, textoBadge, precioTexto, enOferta) {
+  const precioLinea = enOferta && prod.precioAnterior
+    ? `• Precio: ${precioTexto} (antes ${formatearPrecio(prod.precioAnterior)} — Oferta)`
+    : `• Precio: ${precioTexto}`;
+
   return [
     "¡Hola! Estaba viendo el catálogo de Mates Campestre y me interesó:",
     `• Producto: ${prod.nombre}`,
     `• Disponibilidad: ${textoBadge}`,
-    `• Precio: ${precioTexto}`,
+    precioLinea,
     "",
     "¿Me pasás más info / disponibilidad?"
   ].join("\n");
@@ -399,8 +448,9 @@ function abrirModalProducto(idProducto) {
 
   const esStock = !esEstadoEncargo(prod.estado);
   const textoBadge = esStock ? "Entrega inmediata" : "Por encargue";
+  const enOferta = esProductoEnOferta(prod);
   const precioTexto = formatearPrecio(prod.precio);
-  const mensajeWsp = construirMensajeWhatsAppProducto(prod, textoBadge, precioTexto);
+  const mensajeWsp = construirMensajeWhatsAppProducto(prod, textoBadge, precioTexto, enOferta);
 
   if (modalCategoria) modalCategoria.textContent = prod.categoria;
   if (modalTitulo) modalTitulo.textContent = prod.nombre;
@@ -408,9 +458,27 @@ function abrirModalProducto(idProducto) {
     modalBadge.textContent = textoBadge;
     modalBadge.className = `badge-estado modal-badge-inline ${esStock ? "badge-stock" : "badge-encargo"}`;
   }
+  if (modalBadgeOferta) {
+    if (enOferta) {
+      modalBadgeOferta.textContent = calcularPorcentajeOff(prod);
+      modalBadgeOferta.hidden = false;
+    } else {
+      modalBadgeOferta.hidden = true;
+    }
+  }
   if (modalDescripcion) modalDescripcion.textContent = prod.descripcionLarga || prod.detalle;
-  if (modalPrecio) modalPrecio.textContent = precioTexto;
-  if (modalDemora) modalDemora.textContent = "";
+  if (modalFilaPrecio) {
+    if (enOferta && prod.precioAnterior) {
+      modalFilaPrecio.innerHTML = `
+        <span class="precio precio-oferta">${precioTexto}</span>
+        <span class="precio-anterior">${formatearPrecio(prod.precioAnterior)}</span>
+      `;
+    } else {
+      modalFilaPrecio.innerHTML = `<span id="modal-precio" class="precio">${precioTexto}</span>`;
+    }
+  } else if (modalPrecio) {
+    modalPrecio.textContent = precioTexto;
+  }
   if (modalBtnWsp) {
     modalBtnWsp.textContent = esStock ? "Pedir por WhatsApp" : "Encargar por WhatsApp";
     modalBtnWsp.href = crearLinkWhatsApp(mensajeWsp);
@@ -521,6 +589,129 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") cambiarFotoModal(1);
 });
 
+const LIMITE_OFERTAS_DESTACADAS = 3;
+
+function construirHTMLTarjeta(prod, modoMiniatura = false) {
+  const fotos = normalizarImagenes(prod.imagen);
+  const fotoActual = fotos[indiceFotoTarjeta[prod.id] || 0] || "";
+  const tieneVarias = fotos.length > 1;
+
+  const esStock = !esEstadoEncargo(prod.estado);
+  const claseBadge = esStock ? "badge-stock" : "badge-encargo";
+  const textoBadge = esStock ? "Entrega inmediata" : "Por encargue";
+  const enOferta = esProductoEnOferta(prod);
+  const textoOferta = calcularPorcentajeOff(prod);
+  const precioTexto = formatearPrecio(prod.precio);
+  const mensajeWsp = construirMensajeWhatsAppProducto(prod, textoBadge, precioTexto, enOferta);
+
+  const badgeOfertaHTML = enOferta
+    ? `<span class="badge-oferta">${textoOferta}</span>`
+    : "";
+
+  const precioHTML = enOferta && prod.precioAnterior
+    ? `<span class="precio precio-oferta">${precioTexto}</span><span class="precio-anterior">${formatearPrecio(prod.precioAnterior)}</span>`
+    : `<span class="precio">${precioTexto}</span>`;
+
+  if (modoMiniatura) {
+    return `
+      <article class="tarjeta tarjeta-oferta tarjeta-miniatura" data-id="${prod.id}" title="Ver detalle de ${prod.nombre}">
+        <div class="tarjeta-media">
+          ${badgeOfertaHTML}
+          <img
+            id="img-tarjeta-${prod.id}"
+            class="foto-producto"
+            src="${fotoActual}"
+            alt="${prod.nombre}"
+            onerror="this.src='${svgFallback(fotoActual)}'"
+          />
+        </div>
+        <div class="tarjeta-cuerpo">
+          <h2 class="tarjeta-titulo">${prod.nombre}</h2>
+          <div class="fila-precio">
+            ${precioHTML}
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  const controlesCarrusel = tieneVarias ? `
+    <button type="button" class="btn-carrusel btn-prev" onclick="cambiarFotoTarjeta('${prod.id}', -1, event)" aria-label="Foto anterior">&#10094;</button>
+    <button type="button" class="btn-carrusel btn-next" onclick="cambiarFotoTarjeta('${prod.id}', 1, event)" aria-label="Foto siguiente">&#10095;</button>
+    <div id="puntos-${prod.id}" class="indicadores-fotos">
+      ${fotos.map((_, idx) => `<span class="punto-foto ${idx === 0 ? "activo" : ""}"></span>`).join("")}
+    </div>
+  ` : "";
+
+  return `
+    <article class="tarjeta ${enOferta ? "tarjeta-oferta" : ""}" data-id="${prod.id}">
+      <div class="tarjeta-media">
+        <span class="badge-estado ${claseBadge}">${textoBadge}</span>
+        ${badgeOfertaHTML}
+        ${controlesCarrusel}
+        <img
+          id="img-tarjeta-${prod.id}"
+          class="foto-producto"
+          src="${fotoActual}"
+          alt="${prod.nombre}"
+          onerror="this.src='${svgFallback(fotoActual)}'"
+        />
+      </div>
+      <div class="tarjeta-cuerpo">
+        <span class="categoria-tag">${prod.categoria}</span>
+        <h2 class="tarjeta-titulo">${prod.nombre}</h2>
+        <p class="tarjeta-detalle">${prod.detalle}</p>
+        <div class="tarjeta-pie">
+          <div class="fila-precio">
+            ${precioHTML}
+          </div>
+          <button type="button" class="btn-ver-detalle">
+            Ver fotos y detalle
+          </button>
+          <a href="${crearLinkWhatsApp(mensajeWsp)}" target="_blank" rel="noopener" class="btn-consultar" onclick="event.stopPropagation()">
+            ${esStock ? "Pedir por WhatsApp" : "Encargar por WhatsApp"}
+          </a>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function enlazarEventosTarjetas(contenedor) {
+  if (!contenedor) return;
+  contenedor.querySelectorAll(".tarjeta").forEach(tarjeta => {
+    tarjeta.addEventListener("click", (e) => {
+      if (e.target.closest("a") || e.target.closest(".btn-consultar") || e.target.closest(".btn-carrusel")) {
+        return;
+      }
+      abrirModalProducto(tarjeta.dataset.id);
+    });
+  });
+}
+
+function renderizarSeccionOfertas(estadoNormalizado, filtroCategoria, textoNormalizado) {
+  if (!seccionOfertas || !grillaOfertas) return;
+
+  const productosEnOferta = productos.filter(esProductoEnOferta);
+  const hayFiltrosActivos =
+    estadoNormalizado !== "todos" ||
+    normalizarTexto(filtroCategoria) !== "todas" ||
+    Boolean(textoNormalizado);
+
+  if (productosEnOferta.length === 0 || hayFiltrosActivos) {
+    seccionOfertas.hidden = true;
+    grillaOfertas.innerHTML = "";
+    return;
+  }
+
+  const ofertasDestacadas = productosEnOferta.slice(0, LIMITE_OFERTAS_DESTACADAS);
+  seccionOfertas.hidden = false;
+  grillaOfertas.innerHTML = ofertasDestacadas
+    .map(prod => construirHTMLTarjeta(prod, true))
+    .join("");
+  enlazarEventosTarjetas(grillaOfertas);
+}
+
 function renderizarProductos(filtroEstado = filtroEstadoActual, filtroCategoria = filtroCategoriaActual) {
   if (!grilla) return;
 
@@ -531,12 +722,16 @@ function renderizarProductos(filtroEstado = filtroEstadoActual, filtroCategoria 
   const estadoNormalizado = normalizarTexto(filtroEstado);
   const textoNormalizado = normalizarTexto(textoBusquedaActual);
 
+  renderizarSeccionOfertas(estadoNormalizado, filtroCategoria, textoNormalizado);
+
   const filtrados = productos.filter(p => {
     let pasaEstado = true;
     if (estadoNormalizado === "stock") {
       pasaEstado = esEstadoStock(p.estado);
     } else if (estadoNormalizado === "encargo" || estadoNormalizado === "encargue") {
       pasaEstado = esEstadoEncargo(p.estado);
+    } else if (estadoNormalizado === "oferta" || estadoNormalizado === "ofertas") {
+      pasaEstado = esProductoEnOferta(p);
     }
 
     const pasaCategoria = coincideCategoria(p, filtroCategoria);
@@ -556,79 +751,39 @@ function renderizarProductos(filtroEstado = filtroEstadoActual, filtroCategoria 
   });
 
   if (filtrados.length === 0) {
-    grilla.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: var(--texto-secundario);">No hay productos en esta combinación por el momento.</p>`;
+    const mensajeVacio = estadoNormalizado === "oferta" || estadoNormalizado === "ofertas"
+      ? "No hay productos en oferta en esta combinación por el momento."
+      : "No hay productos en esta combinación por el momento.";
+    grilla.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: var(--texto-secundario);">${mensajeVacio}</p>`;
     return;
   }
 
-  grilla.innerHTML = filtrados.map(prod => {
-    const fotos = normalizarImagenes(prod.imagen);
-    const fotoActual = fotos[indiceFotoTarjeta[prod.id] || 0] || "";
-    const tieneVarias = fotos.length > 1;
+  grilla.innerHTML = filtrados.map(prod => construirHTMLTarjeta(prod, false)).join("");
+  enlazarEventosTarjetas(grilla);
+}
 
-    const esStock = !esEstadoEncargo(prod.estado);
-    const claseBadge = esStock ? "badge-stock" : "badge-encargo";
-    const textoBadge = esStock ? "Entrega inmediata" : "Por encargue";
-    const precioTexto = formatearPrecio(prod.precio);
-    const mensajeWsp = construirMensajeWhatsAppProducto(prod, textoBadge, precioTexto);
-
-    const controlesCarrusel = tieneVarias ? `
-      <button type="button" class="btn-carrusel btn-prev" onclick="cambiarFotoTarjeta('${prod.id}', -1, event)" aria-label="Foto anterior">&#10094;</button>
-      <button type="button" class="btn-carrusel btn-next" onclick="cambiarFotoTarjeta('${prod.id}', 1, event)" aria-label="Foto siguiente">&#10095;</button>
-      <div id="puntos-${prod.id}" class="indicadores-fotos">
-        ${fotos.map((_, idx) => `<span class="punto-foto ${idx === 0 ? "activo" : ""}"></span>`).join("")}
-      </div>
-    ` : "";
-
-    return `
-      <article class="tarjeta" data-id="${prod.id}">
-        <div class="tarjeta-media">
-          <span class="badge-estado ${claseBadge}">${textoBadge}</span>
-          ${controlesCarrusel}
-          <img
-            id="img-tarjeta-${prod.id}"
-            class="foto-producto"
-            src="${fotoActual}"
-            alt="${prod.nombre}"
-            onerror="this.src='${svgFallback(fotoActual)}'"
-          />
-        </div>
-        <div class="tarjeta-cuerpo">
-          <span class="categoria-tag">${prod.categoria}</span>
-          <h2 class="tarjeta-titulo">${prod.nombre}</h2>
-          <p class="tarjeta-detalle">${prod.detalle}</p>
-          <div class="tarjeta-pie">
-            <div class="fila-precio">
-              <span class="precio">${precioTexto}</span>
-            </div>
-            <button type="button" class="btn-ver-detalle">
-              Ver fotos y detalle
-            </button>
-            <a href="${crearLinkWhatsApp(mensajeWsp)}" target="_blank" rel="noopener" class="btn-consultar" onclick="event.stopPropagation()">
-              ${esStock ? "Pedir por WhatsApp" : "Encargar por WhatsApp"}
-            </a>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("");
-
-  grilla.querySelectorAll(".tarjeta").forEach(tarjeta => {
-    tarjeta.addEventListener("click", (e) => {
-      if (e.target.closest("a") || e.target.closest(".btn-consultar") || e.target.closest(".btn-carrusel")) {
-        return;
-      }
-      abrirModalProducto(tarjeta.dataset.id);
-    });
+function activarFiltroEstado(valorFiltro) {
+  botonesFiltro.forEach(b => {
+    b.classList.toggle("activo", b.dataset.filtro === valorFiltro);
   });
+  renderizarProductos(valorFiltro, filtroCategoriaActual);
 }
 
 botonesFiltro.forEach(btn => {
   btn.addEventListener("click", () => {
-    botonesFiltro.forEach(b => b.classList.remove("activo"));
-    btn.classList.add("activo");
-    renderizarProductos(btn.dataset.filtro, filtroCategoriaActual);
+    activarFiltroEstado(btn.dataset.filtro);
   });
 });
+
+if (btnVerTodasOfertas) {
+  btnVerTodasOfertas.addEventListener("click", () => {
+    activarFiltroEstado("oferta");
+    const barra = document.querySelector(".barra-filtros");
+    if (barra) {
+      barra.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+}
 
 botonesCategoria.forEach(btn => {
   btn.addEventListener("click", () => {
@@ -720,5 +875,22 @@ if (btnLimpiarBusqueda) {
     }
     actualizarEstadoBotonLimpiar();
     renderizarProductos(filtroEstadoActual, filtroCategoriaActual);
+  });
+}
+
+const btnIrArriba = document.getElementById("btn-ir-arriba");
+
+function actualizarBotonIrArriba() {
+  if (!btnIrArriba) return;
+  const posicionActual = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+  btnIrArriba.hidden = posicionActual < 350;
+}
+
+if (btnIrArriba) {
+  window.addEventListener("scroll", actualizarBotonIrArriba, { passive: true });
+  actualizarBotonIrArriba();
+
+  btnIrArriba.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 }

@@ -47,6 +47,7 @@
       <button type="button" class="filtro-btn activo" data-filtro="todos">Ver todo</button>
       <button type="button" class="filtro-btn" data-filtro="stock">Entrega inmediata (Stock)</button>
       <button type="button" class="filtro-btn" data-filtro="encargo">Por encargue</button>
+      <button type="button" class="filtro-btn filtro-btn-oferta" data-filtro="oferta">Ofertas</button>
     </div>
 
     <div class="navegacion-categorias">
@@ -100,6 +101,20 @@
       </div>
     </div>
 
+    <!-- SECCIÓN DESTACADA DE OFERTAS (se muestra automáticamente cuando hay ofertas) -->
+    <section id="seccion-ofertas" class="seccion-ofertas" aria-label="Productos en oferta" hidden>
+      <div class="encabezado-ofertas">
+        <div>
+          <span class="etiqueta-ofertas">Oportunidades</span>
+          <h2 class="titulo-ofertas">Ofertas del catálogo</h2>
+        </div>
+        <button type="button" id="btn-ver-todas-ofertas" class="btn-link-ofertas">
+          Filtrar solo ofertas →
+        </button>
+      </div>
+      <div id="grilla-ofertas" class="grilla"></div>
+    </section>
+
     <section id="grilla-productos" class="grilla" aria-live="polite"></section>
 
     <section class="info-extra" aria-label="Información adicional">
@@ -143,11 +158,14 @@
       </div>
 
       <div class="modal-info">
-        <span id="modal-badge" class="badge-estado modal-badge-inline"></span>
+        <div class="modal-badges-fila">
+          <span id="modal-badge" class="badge-estado modal-badge-inline"></span>
+          <span id="modal-badge-oferta" class="badge-oferta" hidden></span>
+        </div>
         <p id="modal-descripcion" class="modal-descripcion"></p>
 
         <div class="modal-pie-datos">
-          <div class="fila-precio">
+          <div id="modal-fila-precio" class="fila-precio">
             <span id="modal-precio" class="precio"></span>
           </div>
           <a id="modal-btn-wsp" href="#" target="_blank" rel="noopener" class="btn-consultar">
@@ -157,6 +175,10 @@
       </div>
     </div>
   </div>
+
+  <button type="button" id="btn-ir-arriba" class="btn-ir-arriba" aria-label="Ir arriba" hidden>
+    ↑ Arriba
+  </button>
 
   <script src="catalogo.js"></script>
 </body>
