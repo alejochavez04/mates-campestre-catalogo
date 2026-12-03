@@ -116,21 +116,21 @@ body {
 .barra-categorias {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   gap: 8px;
-  max-width: 900px;
+  max-width: 560px;
   margin: 0 auto 12px;
 }
 
-/* Salto de línea después del primer botón para que "Ver todo" y "Todas las categorías"
-   queden solos arriba en un solo renglón, sin comprimirse */
-.barra-filtros .filtro-btn:first-child::after,
-.barra-categorias .categoria-btn:first-child::after {
-  content: "";
-  display: block;
+/* Fuerza a que "Ver todo" y "Todas las categorías" ocupen su renglón
+   arrancando desde la línea izquierda y los demás empiecen abajo a la misma altura */
+.barra-filtros .filtro-btn:first-child,
+.barra-categorias .categoria-btn:first-child {
+  flex: 0 0 auto;
+  margin-right: 100%;
+  white-space: nowrap;
 }
-
 .barra-filtros .filtro-btn:first-child,
 .barra-categorias .categoria-btn:first-child {
   flex: 0 0 auto;
