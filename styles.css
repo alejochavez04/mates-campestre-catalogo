@@ -756,3 +756,7 @@ body {
   padding: 11px 18px;
   font-size: 0.92rem;
 }
+.subtitulo span {
+  display: block;
+  margin-bottom: 2px;
+}
