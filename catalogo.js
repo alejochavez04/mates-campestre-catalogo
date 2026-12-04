@@ -1123,7 +1123,7 @@ const btnIrArriba = document.getElementById("btn-ir-arriba");
 function actualizarBotonIrArriba() {
   if (!btnIrArriba) return;
   const posicionActual = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
-  btnIrArriba.hidden = posicionActual < 350;
+  btnIrArriba.classList.toggle("oculto", posicionActual < 350);
 }
 
 if (btnIrArriba) {

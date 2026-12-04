@@ -851,6 +851,10 @@ body {
   cursor: pointer;
 }
 
+.modal-encabezado {
+  padding-right: 42px;
+}
+
 .modal-titulo {
   margin: 4px 0 10px;
   font-family: "Lora", Georgia, serif;
@@ -962,17 +966,12 @@ body {
   margin-top: 14px;
 }
 
-.modal-encabezado {
-  padding-right: 42px;
-}
-
 .modal-disponibilidad-texto {
   margin: 0 0 10px;
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--texto-secundario);
 }
-
 
 .modal-descripcion {
   margin: 10px 0 14px;
@@ -1240,6 +1239,7 @@ body {
   color: var(--oferta-rojo);
 }
 
+/* Botón volver arriba fijo abajo a la derecha */
 .btn-ir-arriba {
   position: fixed;
   right: 16px;
@@ -1264,4 +1264,8 @@ body {
 .btn-ir-arriba:hover {
   background-color: var(--cuero-medio);
   transform: translateY(-2px);
+}
+
+.btn-ir-arriba.oculto {
+  display: none;
 }
