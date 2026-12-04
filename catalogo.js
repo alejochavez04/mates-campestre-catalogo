@@ -162,7 +162,7 @@ const modalNext = document.getElementById("modal-next");
 const modalMiniaturas = document.getElementById("modal-miniaturas");
 const modalCategoria = document.getElementById("modal-categoria");
 const modalTitulo = document.getElementById("modal-titulo");
-const modalBadge = document.getElementById("modal-badge");
+const modalDisponibilidad = document.getElementById("modal-disponibilidad");
 const modalBadgeOferta = document.getElementById("modal-badge-oferta");
 const modalDescripcion = document.getElementById("modal-descripcion");
 const modalFilaPrecio = document.getElementById("modal-fila-precio");
@@ -684,9 +684,8 @@ function abrirModalProducto(idProducto) {
 
   if (modalCategoria) modalCategoria.textContent = prod.categoria;
   if (modalTitulo) modalTitulo.textContent = prod.nombre;
-  if (modalBadge) {
-    modalBadge.textContent = textoBadge;
-    modalBadge.className = `badge-estado modal-badge-inline ${esStock ? "badge-stock" : "badge-encargo"}`;
+  if (modalDisponibilidad) {
+    modalDisponibilidad.textContent = `Disponibilidad: ${textoBadge}`;
   }
   if (modalBadgeOferta) {
     if (enOferta) {

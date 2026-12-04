@@ -962,12 +962,17 @@ body {
   margin-top: 14px;
 }
 
-.modal-badges-fila {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+.modal-encabezado {
+  padding-right: 42px;
 }
+
+.modal-disponibilidad-texto {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--texto-secundario);
+}
+
 
 .modal-descripcion {
   margin: 10px 0 14px;
