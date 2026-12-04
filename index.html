@@ -80,28 +80,39 @@
     </div>
 
     <div class="barra-busqueda" role="search">
-      <div class="buscador-campo">
-        <input
-          type="search"
-          id="buscador-modelo"
-          class="buscador-input"
-          placeholder="Buscar modelo o detalle (ej: camionero, imperial, torpedo, algarrobo, alpaca)..."
-          aria-label="Buscar modelo o característica"
-          autocomplete="off"
-        />
-        <button
-          type="button"
-          id="btn-limpiar-busqueda"
-          class="buscador-limpiar"
-          aria-label="Limpiar búsqueda"
-          title="Limpiar búsqueda"
-        >
-          &times;
+      <div class="buscador-fila">
+        <div class="buscador-campo">
+          <input
+            type="search"
+            id="buscador-modelo"
+            class="buscador-input"
+            placeholder="Buscar modelo o detalle..."
+            aria-label="Buscar modelo o característica"
+            autocomplete="off"
+          />
+          <button
+            type="button"
+            id="btn-limpiar-busqueda"
+            class="buscador-limpiar"
+            aria-label="Limpiar búsqueda"
+            title="Limpiar búsqueda"
+          >
+            &times;
+          </button>
+        </div>
+
+        <button type="button" id="btn-carrito-barra" class="btn-carrito-barra" aria-label="Abrir carrito de pedido">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span id="carrito-contador-barra" class="carrito-contador-num">0</span>
         </button>
       </div>
     </div>
 
-    <!-- SECCIÓN DESTACADA DE OFERTAS (se muestra automáticamente cuando hay ofertas) -->
+    <!-- SECCIÓN DESTACADA DE OFERTAS EN MINIATURA -->
     <section id="seccion-ofertas" class="seccion-ofertas" aria-label="Productos en oferta" hidden>
       <div class="encabezado-ofertas">
         <div>
@@ -109,10 +120,10 @@
           <h2 class="titulo-ofertas">Ofertas del catálogo</h2>
         </div>
         <button type="button" id="btn-ver-todas-ofertas" class="btn-link-ofertas">
-          Filtrar solo ofertas →
+          Ver más →
         </button>
       </div>
-      <div id="grilla-ofertas" class="grilla"></div>
+      <div id="grilla-ofertas" class="grilla grilla-ofertas-mini"></div>
     </section>
 
     <section id="grilla-productos" class="grilla" aria-live="polite"></section>
@@ -168,12 +179,48 @@
           <div id="modal-fila-precio" class="fila-precio">
             <span id="modal-precio" class="precio"></span>
           </div>
-          <a id="modal-btn-wsp" href="#" target="_blank" rel="noopener" class="btn-consultar">
-            Consultar por WhatsApp
-          </a>
+          <div class="modal-acciones-compra">
+            <button type="button" id="modal-btn-agregar" class="btn-agregar-carrito">
+              Agregar al carrito
+            </button>
+            <a id="modal-btn-wsp" href="#" target="_blank" rel="noopener" class="btn-wsp-secundario">
+              Consultar duda por WhatsApp
+            </a>
+          </div>
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- PANEL LATERAL DEL CARRITO -->
+  <div id="carrito-overlay" class="carrito-overlay" aria-hidden="true">
+    <aside class="carrito-panel" role="dialog" aria-modal="true" aria-labelledby="carrito-titulo">
+      <div class="carrito-cabecera">
+        <div>
+          <span class="carrito-subetiqueta">Tu selección</span>
+          <h2 id="carrito-titulo" class="carrito-titulo">Carrito de pedido</h2>
+        </div>
+        <button type="button" id="carrito-cerrar" class="modal-cerrar" aria-label="Cerrar carrito">&times;</button>
+      </div>
+
+      <div id="carrito-lista" class="carrito-lista"></div>
+
+      <div id="carrito-pie" class="carrito-pie" hidden>
+        <div class="carrito-resumen-fila">
+          <span>Total estimado</span>
+          <strong id="carrito-total-panel" class="carrito-total-valor">$ 0</strong>
+        </div>
+        <p id="carrito-nota-cotizar" class="carrito-nota-cotizar" hidden>
+          * Incluye ítems a medida cuyo valor se confirma por WhatsApp.
+        </p>
+        <a id="carrito-btn-wsp" href="#" target="_blank" rel="noopener" class="btn-consultar btn-enviar-wsp-carrito">
+          Enviar pedido por WhatsApp
+        </a>
+        <button type="button" id="carrito-btn-vaciar" class="btn-vaciar-carrito">
+          Vaciar carrito
+        </button>
+      </div>
+    </aside>
   </div>
 
   <button type="button" id="btn-ir-arriba" class="btn-ir-arriba" aria-label="Ir arriba" hidden>

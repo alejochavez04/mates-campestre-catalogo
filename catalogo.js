@@ -156,7 +156,6 @@ const btnWspGeneral = document.getElementById("btn-wsp-general");
 const modal = document.getElementById("modal-producto");
 const btnCerrarModal = document.getElementById("modal-cerrar");
 const zoomContenedor = document.getElementById("modal-zoom-contenedor");
-const modalImgFondo = document.getElementById("modal-img-fondo");
 const modalImgPrincipal = document.getElementById("modal-img-principal");
 const modalPrev = document.getElementById("modal-prev");
 const modalNext = document.getElementById("modal-next");
@@ -167,8 +166,23 @@ const modalBadge = document.getElementById("modal-badge");
 const modalBadgeOferta = document.getElementById("modal-badge-oferta");
 const modalDescripcion = document.getElementById("modal-descripcion");
 const modalFilaPrecio = document.getElementById("modal-fila-precio");
-const modalPrecio = document.getElementById("modal-precio");
+const modalBtnAgregar = document.getElementById("modal-btn-agregar");
 const modalBtnWsp = document.getElementById("modal-btn-wsp");
+
+// Referencias del Carrito
+const CLAVE_CARRITO_STORAGE = "mates_campestre_carrito_v1";
+const btnCarritoBarra = document.getElementById("btn-carrito-barra");
+const carritoContadorBarra = document.getElementById("carrito-contador-barra");
+const carritoOverlay = document.getElementById("carrito-overlay");
+const btnCerrarCarrito = document.getElementById("carrito-cerrar");
+const carritoLista = document.getElementById("carrito-lista");
+const carritoPie = document.getElementById("carrito-pie");
+const carritoTotalPanel = document.getElementById("carrito-total-panel");
+const carritoNotaCotizar = document.getElementById("carrito-nota-cotizar");
+const carritoBtnWsp = document.getElementById("carrito-btn-wsp");
+const carritoBtnVaciar = document.getElementById("carrito-btn-vaciar");
+
+let carrito = cargarCarritoDesdeStorage();
 
 let filtroEstadoActual = "todos";
 let filtroCategoriaActual = "todas";
@@ -260,11 +274,15 @@ function normalizarImagenes(imagen) {
   return imagen ? [imagen] : [];
 }
 
+function esPrecioACotizar(precio) {
+  return typeof precio !== "number" || Number.isNaN(precio) || precio <= 0;
+}
+
 function formatearPrecio(precio) {
-  if (typeof precio === "number" && !Number.isNaN(precio)) {
+  if (!esPrecioACotizar(precio)) {
     return `$ ${precio.toLocaleString("es-AR")}`;
   }
-  return "Consultar";
+  return "A cotizar";
 }
 
 function crearLinkWhatsApp(mensaje) {
@@ -277,12 +295,12 @@ function construirMensajeWhatsAppProducto(prod, textoBadge, precioTexto, enOfert
     : `• Precio: ${precioTexto}`;
 
   return [
-    "¡Hola! Estaba viendo el catálogo de Mates Campestre y me interesó:",
+    "¡Hola! Estaba viendo el catálogo de Mates Campestre y quería hacer una consulta por:",
     `• Producto: ${prod.nombre}`,
     `• Disponibilidad: ${textoBadge}`,
     precioLinea,
     "",
-    "¿Me pasás más info / disponibilidad?"
+    "¿Me pasás más info?"
   ].join("\n");
 }
 
@@ -295,6 +313,225 @@ if (btnWspGeneral) {
     "Hola Mates Campestre! Estuve viendo el catálogo y quería hacer una consulta."
   );
 }
+
+/* ==================== LÓGICA DEL CARRITO ==================== */
+
+function cargarCarritoDesdeStorage() {
+  try {
+    const guardado = localStorage.getItem(CLAVE_CARRITO_STORAGE);
+    if (!guardado) return [];
+    const parsed = JSON.parse(guardado);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function guardarCarritoEnStorage() {
+  try {
+    localStorage.setItem(CLAVE_CARRITO_STORAGE, JSON.stringify(carrito));
+  } catch {
+    // Ignorar si el navegador bloquea almacenamiento local
+  }
+}
+
+function agregarAlCarrito(idProducto, botonOrigen = null) {
+  const prod = productos.find(p => p.id === idProducto);
+  if (!prod) return;
+
+  const existente = carrito.find(item => item.id === idProducto);
+  if (existente) {
+    existente.cantidad += 1;
+  } else {
+    carrito.push({ id: idProducto, cantidad: 1 });
+  }
+
+  guardarCarritoEnStorage();
+  actualizarUIcarrito();
+
+  if (botonOrigen) {
+    const textoOriginal = botonOrigen.dataset.textoOriginal || botonOrigen.textContent.trim();
+    botonOrigen.dataset.textoOriginal = textoOriginal;
+    botonOrigen.textContent = "✓ Agregado";
+    botonOrigen.classList.add("agregado-ok");
+
+    clearTimeout(botonOrigen._timerFeedback);
+    botonOrigen._timerFeedback = setTimeout(() => {
+      botonOrigen.textContent = textoOriginal;
+      botonOrigen.classList.remove("agregado-ok");
+    }, 1100);
+  }
+}
+
+function cambiarCantidadCarrito(idProducto, delta) {
+  const idx = carrito.findIndex(item => item.id === idProducto);
+  if (idx === -1) return;
+
+  carrito[idx].cantidad += delta;
+  if (carrito[idx].cantidad <= 0) {
+    carrito.splice(idx, 1);
+  }
+
+  guardarCarritoEnStorage();
+  actualizarUIcarrito();
+}
+
+function quitarDelCarrito(idProducto) {
+  carrito = carrito.filter(item => item.id !== idProducto);
+  guardarCarritoEnStorage();
+  actualizarUIcarrito();
+}
+
+function vaciarCarrito() {
+  carrito = [];
+  guardarCarritoEnStorage();
+  actualizarUIcarrito();
+}
+
+function construirMensajeWhatsAppCarrito(itemsDetallados, totalEstimado, hayACotizar) {
+  const lineas = [
+    "¡Hola Mates Campestre! 👋 Quiero hacer el siguiente pedido desde el catálogo:",
+    ""
+  ];
+
+  itemsDetallados.forEach(({ prod, cantidad, subtotal }) => {
+    const disp = esEstadoEncargo(prod.estado) ? "Por encargue" : "Stock";
+    const precioUnit = formatearPrecio(prod.precio);
+    const subtotalTxt = esPrecioACotizar(prod.precio)
+      ? "A cotizar"
+      : `$ ${subtotal.toLocaleString("es-AR")}`;
+
+    lineas.push(`• ${cantidad}x ${prod.nombre} (${disp}) — ${precioUnit} c/u → ${subtotalTxt}`);
+  });
+
+  lineas.push("");
+  if (hayACotizar && totalEstimado > 0) {
+    lineas.push(`*Total parcial:* $ ${totalEstimado.toLocaleString("es-AR")} (+ ítems a cotizar)`);
+  } else if (hayACotizar) {
+    lineas.push("*Total:* A cotizar según medidas");
+  } else {
+    lineas.push(`*Total estimado:* $ ${totalEstimado.toLocaleString("es-AR")}`);
+  }
+
+  lineas.push("", "¿Me confirmás disponibilidad y cómo coordinamos el pago y envío?");
+  return lineas.join("\n");
+}
+
+function actualizarUIcarrito() {
+  carrito = carrito.filter(item => productos.some(p => p.id === item.id));
+
+  let cantidadTotal = 0;
+  let totalEstimado = 0;
+  let hayACotizar = false;
+
+  const itemsDetallados = carrito.map(item => {
+    const prod = productos.find(p => p.id === item.id);
+    const esCotizar = esPrecioACotizar(prod.precio);
+    const subtotal = esCotizar ? 0 : prod.precio * item.cantidad;
+
+    cantidadTotal += item.cantidad;
+    totalEstimado += subtotal;
+    if (esCotizar) hayACotizar = true;
+
+    return { prod, cantidad: item.cantidad, subtotal };
+  });
+
+  if (carritoContadorBarra) {
+    carritoContadorBarra.textContent = cantidadTotal;
+  }
+  if (btnCarritoBarra) {
+    btnCarritoBarra.classList.toggle("con-items", cantidadTotal > 0);
+  }
+
+  if (!carritoLista) return;
+
+  if (itemsDetallados.length === 0) {
+    carritoLista.innerHTML = `
+      <div class="carrito-vacio">
+        <p>Tu carrito está vacío</p>
+        <span>Sumá mates, bombillas, termos o combos desde el catálogo para armar tu pedido en un solo mensaje.</span>
+      </div>
+    `;
+    if (carritoPie) carritoPie.hidden = true;
+    return;
+  }
+
+  carritoLista.innerHTML = itemsDetallados.map(({ prod, cantidad, subtotal }) => {
+    const fotos = normalizarImagenes(prod.imagen);
+    const foto = fotos[0] || "";
+    const disp = esEstadoEncargo(prod.estado) ? "Por encargue" : "Entrega inmediata";
+    const subtotalTexto = esPrecioACotizar(prod.precio)
+      ? "A cotizar"
+      : `$ ${subtotal.toLocaleString("es-AR")}`;
+
+    return `
+      <div class="carrito-item">
+        <img
+          src="${foto}"
+          alt="${prod.nombre}"
+          class="carrito-item-img"
+          onerror="this.src='${svgFallback(foto)}'"
+        />
+        <div class="carrito-item-info">
+          <h3 class="carrito-item-nombre">${prod.nombre}</h3>
+          <span class="carrito-item-meta">${disp} · ${subtotalTexto}</span>
+          <div class="carrito-item-controles">
+            <div class="carrito-cantidad-box">
+              <button type="button" class="btn-cant" onclick="cambiarCantidadCarrito('${prod.id}', -1)" aria-label="Restar uno">−</button>
+              <span class="carrito-cant-num">${cantidad}</span>
+              <button type="button" class="btn-cant" onclick="cambiarCantidadCarrito('${prod.id}', 1)" aria-label="Sumar uno">+</button>
+            </div>
+            <button type="button" class="btn-quitar-item" onclick="quitarDelCarrito('${prod.id}')">
+              Quitar
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  if (carritoPie) carritoPie.hidden = false;
+  if (carritoTotalPanel) {
+    carritoTotalPanel.textContent =
+      totalEstimado > 0 ? `$ ${totalEstimado.toLocaleString("es-AR")}` : "A cotizar";
+  }
+  if (carritoNotaCotizar) {
+    carritoNotaCotizar.hidden = !hayACotizar;
+  }
+  if (carritoBtnWsp) {
+    const mensajePedido = construirMensajeWhatsAppCarrito(itemsDetallados, totalEstimado, hayACotizar);
+    carritoBtnWsp.href = crearLinkWhatsApp(mensajePedido);
+  }
+}
+
+function abrirCarrito() {
+  if (!carritoOverlay) return;
+  actualizarUIcarrito();
+  carritoOverlay.classList.add("abierto");
+  carritoOverlay.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+function cerrarCarrito() {
+  if (!carritoOverlay) return;
+  carritoOverlay.classList.remove("abierto");
+  carritoOverlay.setAttribute("aria-hidden", "true");
+  if (!modal || !modal.classList.contains("abierto")) {
+    document.body.style.overflow = "";
+  }
+}
+
+if (btnCarritoBarra) btnCarritoBarra.addEventListener("click", abrirCarrito);
+if (btnCerrarCarrito) btnCerrarCarrito.addEventListener("click", cerrarCarrito);
+if (carritoBtnVaciar) carritoBtnVaciar.addEventListener("click", vaciarCarrito);
+
+if (carritoOverlay) {
+  carritoOverlay.addEventListener("click", (e) => {
+    if (e.target === carritoOverlay) cerrarCarrito();
+  });
+}
+
+/* ==================== NAVEGACIÓN Y FILTROS ==================== */
 
 function esCategoriaDeMate(catNormalizada) {
   return SUBTIPOS_MATES.some(sub => catNormalizada === sub || catNormalizada.includes(sub));
@@ -404,13 +641,6 @@ function actualizarFotoModal(nuevoIndice) {
     modalImgPrincipal.src = svgFallback(fotoActual);
   };
 
-  if (modalImgFondo) {
-    modalImgFondo.src = fotoActual;
-    modalImgFondo.onerror = () => {
-      modalImgFondo.src = svgFallback(fotoActual);
-    };
-  }
-
   if (idProductoModalActual) {
     indiceFotoTarjeta[idProductoModalActual] = indiceFotoModal;
     const imgTarjeta = document.getElementById(`img-tarjeta-${idProductoModalActual}`);
@@ -476,11 +706,13 @@ function abrirModalProducto(idProducto) {
     } else {
       modalFilaPrecio.innerHTML = `<span id="modal-precio" class="precio">${precioTexto}</span>`;
     }
-  } else if (modalPrecio) {
-    modalPrecio.textContent = precioTexto;
+  }
+  if (modalBtnAgregar) {
+    modalBtnAgregar.textContent = "Agregar al carrito";
+    modalBtnAgregar.classList.remove("agregado-ok");
+    modalBtnAgregar.onclick = () => agregarAlCarrito(prod.id, modalBtnAgregar);
   }
   if (modalBtnWsp) {
-    modalBtnWsp.textContent = esStock ? "Pedir por WhatsApp" : "Encargar por WhatsApp";
     modalBtnWsp.href = crearLinkWhatsApp(mensajeWsp);
   }
 
@@ -518,12 +750,6 @@ function abrirModalProducto(idProducto) {
       modalImgPrincipal.src = svgFallback(fotoInicial);
     };
   }
-  if (modalImgFondo) {
-    modalImgFondo.src = fotoInicial;
-    modalImgFondo.onerror = () => {
-      modalImgFondo.src = svgFallback(fotoInicial);
-    };
-  }
 
   modal.classList.add("abierto");
   modal.setAttribute("aria-hidden", "false");
@@ -534,7 +760,9 @@ function cerrarModalProducto() {
   if (!modal) return;
   modal.classList.remove("abierto");
   modal.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
+  if (!carritoOverlay || !carritoOverlay.classList.contains("abierto")) {
+    document.body.style.overflow = "";
+  }
   idProductoModalActual = null;
   resetearZoom();
 }
@@ -583,13 +811,22 @@ if (modal) {
 }
 
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (carritoOverlay && carritoOverlay.classList.contains("abierto")) {
+      cerrarCarrito();
+      return;
+    }
+    if (modal && modal.classList.contains("abierto")) {
+      cerrarModalProducto();
+      return;
+    }
+  }
   if (!modal || !modal.classList.contains("abierto")) return;
-  if (e.key === "Escape") cerrarModalProducto();
   if (e.key === "ArrowLeft") cambiarFotoModal(-1);
   if (e.key === "ArrowRight") cambiarFotoModal(1);
 });
 
-const LIMITE_OFERTAS_DESTACADAS = 3;
+const LIMITE_OFERTAS_DESTACADAS = 2;
 
 function construirHTMLTarjeta(prod, modoMiniatura = false) {
   const fotos = normalizarImagenes(prod.imagen);
@@ -602,7 +839,6 @@ function construirHTMLTarjeta(prod, modoMiniatura = false) {
   const enOferta = esProductoEnOferta(prod);
   const textoOferta = calcularPorcentajeOff(prod);
   const precioTexto = formatearPrecio(prod.precio);
-  const mensajeWsp = construirMensajeWhatsAppProducto(prod, textoBadge, precioTexto, enOferta);
 
   const badgeOfertaHTML = enOferta
     ? `<span class="badge-oferta">${textoOferta}</span>`
@@ -668,9 +904,9 @@ function construirHTMLTarjeta(prod, modoMiniatura = false) {
           <button type="button" class="btn-ver-detalle">
             Ver fotos y detalle
           </button>
-          <a href="${crearLinkWhatsApp(mensajeWsp)}" target="_blank" rel="noopener" class="btn-consultar" onclick="event.stopPropagation()">
-            ${esStock ? "Pedir por WhatsApp" : "Encargar por WhatsApp"}
-          </a>
+          <button type="button" class="btn-agregar-carrito" onclick="event.stopPropagation(); agregarAlCarrito('${prod.id}', this)">
+            Agregar al carrito
+          </button>
         </div>
       </div>
     </article>
@@ -681,7 +917,11 @@ function enlazarEventosTarjetas(contenedor) {
   if (!contenedor) return;
   contenedor.querySelectorAll(".tarjeta").forEach(tarjeta => {
     tarjeta.addEventListener("click", (e) => {
-      if (e.target.closest("a") || e.target.closest(".btn-consultar") || e.target.closest(".btn-carrusel")) {
+      if (
+        e.target.closest("a") ||
+        e.target.closest(".btn-agregar-carrito") ||
+        e.target.closest(".btn-carrusel")
+      ) {
         return;
       }
       abrirModalProducto(tarjeta.dataset.id);
@@ -852,6 +1092,7 @@ botonesSubBombilla.forEach(btn => {
 });
 
 renderizarProductos();
+actualizarUIcarrito();
 
 function actualizarEstadoBotonLimpiar() {
   if (!btnLimpiarBusqueda) return;
