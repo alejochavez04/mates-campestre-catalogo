@@ -470,6 +470,8 @@ function actualizarUIcarrito() {
           src="${foto}"
           alt="${prod.nombre}"
           class="carrito-item-img"
+          loading="lazy"
+          decoding="async"
           onerror="this.src='${svgFallback(foto)}'"
         />
         <div class="carrito-item-info">
@@ -725,7 +727,7 @@ function abrirModalProducto(idProducto) {
     if (tieneVarias) {
       modalMiniaturas.innerHTML = fotosModalActuales.map((foto, idx) => `
         <button type="button" class="miniatura-btn ${idx === indiceFotoModal ? "activa" : ""}" data-idx="${idx}" aria-label="Ver foto ${idx + 1}">
-          <img src="${foto}" alt="${prod.nombre} vista ${idx + 1}" onerror="this.src='${svgFallback(foto)}'" />
+          <img src="${foto}" alt="${prod.nombre} vista ${idx + 1}" loading="lazy" decoding="async" onerror="this.src='${svgFallback(foto)}'" />
         </button>
       `).join("");
 
@@ -827,10 +829,13 @@ document.addEventListener("keydown", (e) => {
 
 const LIMITE_OFERTAS_DESTACADAS = 2;
 
-function construirHTMLTarjeta(prod, modoMiniatura = false) {
+function construirHTMLTarjeta(prod, modoMiniatura = false, cargarInmediato = false) {
   const fotos = normalizarImagenes(prod.imagen);
   const fotoActual = fotos[indiceFotoTarjeta[prod.id] || 0] || "";
   const tieneVarias = fotos.length > 1;
+  const atributosCarga = cargarInmediato
+    ? `decoding="async"`
+    : `loading="lazy" decoding="async"`;
 
   const esStock = !esEstadoEncargo(prod.estado);
   const claseBadge = esStock ? "badge-stock" : "badge-encargo";
@@ -857,6 +862,7 @@ function construirHTMLTarjeta(prod, modoMiniatura = false) {
             class="foto-producto"
             src="${fotoActual}"
             alt="${prod.nombre}"
+            ${atributosCarga}
             onerror="this.src='${svgFallback(fotoActual)}'"
           />
         </div>
@@ -889,6 +895,7 @@ function construirHTMLTarjeta(prod, modoMiniatura = false) {
           class="foto-producto"
           src="${fotoActual}"
           alt="${prod.nombre}"
+          ${atributosCarga}
           onerror="this.src='${svgFallback(fotoActual)}'"
         />
       </div>
@@ -946,7 +953,7 @@ function renderizarSeccionOfertas(estadoNormalizado, filtroCategoria, textoNorma
   const ofertasDestacadas = productosEnOferta.slice(0, LIMITE_OFERTAS_DESTACADAS);
   seccionOfertas.hidden = false;
   grillaOfertas.innerHTML = ofertasDestacadas
-    .map(prod => construirHTMLTarjeta(prod, true))
+    .map(prod => construirHTMLTarjeta(prod, true, true))
     .join("");
   enlazarEventosTarjetas(grillaOfertas);
 }
@@ -997,7 +1004,9 @@ function renderizarProductos(filtroEstado = filtroEstadoActual, filtroCategoria 
     return;
   }
 
-  grilla.innerHTML = filtrados.map(prod => construirHTMLTarjeta(prod, false)).join("");
+  grilla.innerHTML = filtrados
+    .map((prod, idx) => construirHTMLTarjeta(prod, false, idx < 4))
+    .join("");
   enlazarEventosTarjetas(grilla);
 }
 
